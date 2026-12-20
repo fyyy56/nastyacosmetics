@@ -133,6 +133,9 @@ button.linkrow{display:flex;align-items:center;gap:12px;background:#fff;color:va
 .mk.fav{background:#ffe1ef;color:#e0559a}.mk.fav .ic{fill:#ff7fb5}.mk.wish{background:#e9e0ff;color:#7b5be0}.mk.shelf{background:#dff7ea;color:#2b9a68}
 .hist .x{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;color:#c9788a;padding:0;background:#fff3f5}.hist .x .ic{width:18px;height:18px}
 .vbub.info{background:#e9e0ff;color:#7b5be0}
+#noteIn{min-height:0;height:72px;resize:none;margin-top:10px;font-size:15px;line-height:1.35}
+.rnote{font-size:13px;background:#f6f1ff;border-radius:10px;padding:5px 9px;margin-top:6px;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+#noteCard{animation:pop .35s ease both}
 #shelfBox{padding:16px}#shelfBox .vrow:first-of-type{margin-top:12px}
 .mc{display:block}.mc svg{width:100%;height:100%;display:block;overflow:visible}
 .m-green{--mb:#a6ecc6;--ms:#6fd6a1}.m-yellow{--mb:#ffe6a3;--ms:#ffcf66}.m-red{--mb:#ffbcc2;--ms:#ff8f99}.m-pink{--mb:#ffd0e5;--ms:#ff9ec7}
@@ -262,6 +265,7 @@ button.linkrow{display:flex;align-items:center;gap:12px;background:#fff;color:va
   <div id="resFlags"></div>
   <div class="card" id="resWhy"></div>
   <div class="tiles" id="tgRow"><button class="tile" id="tgFav"></button><button class="tile" id="tgWish"></button><button class="tile" id="tgShelf"></button></div>
+  <div class="card hidden" id="noteCard"><div class="ctitle"><span class="tico t2"><svg class="ic"><use href="#i-pen"/></svg></span><span>Заметка к покупке</span></div><textarea id="noteIn" maxlength="70" rows="2" placeholder="Например: взять в аптеке, до 15-го"></textarea><div class="mini" id="noteCnt" style="text-align:right">0/70</div></div>
   <div class="lab" id="lab">
     <div class="labhead" id="labHead"><span class="tico t5"><svg class="ic"><use href="#i-flask"/></svg></span><span class="ttl">Лаборатория состава<small id="labSub"></small></span><span class="chev">⌄</span></div>
     <div class="fold" id="labFold"><div class="labbody" id="resList"></div></div>
@@ -602,6 +606,7 @@ async function renderHist() {
     for (const [f, icn] of [['fav', 'i-heart'], ['wish', 'i-bag'], ['shelf', 'i-home']]) if (e[f]) { const m = el('span', 'mk ' + f); m.append(ic(icn)); marks.append(m); }
     const sub = el('span', null, new Date(e.date).toLocaleDateString('ru-RU')); sub.append(marks);
     t.append(el('b', null, e.name || 'Без названия'), sub);
+    if (e.note) t.append(el('div', 'rnote', e.note));
     const x = el('button', 'x'); x.append(ic('i-trash')); x.setAttribute('aria-label', 'Удалить');
     row.append(badge(e.score, 48), t, x);
     row.onclick = (ev) => { if (ev.target === x) return; cur = { id: e.id, name: e.name, barcode: e.barcode, text: e.text }; showResult(); };
@@ -645,6 +650,8 @@ function setToggles() {
   set('tgFav', r.fav, 'i-heart', 'В любимое', 'Любимое');
   set('tgWish', r.wish, 'i-bag', 'Куплю', 'В списке');
   set('tgShelf', r.shelf, 'i-home', 'У меня', 'На полке');
+  $('noteCard').classList.toggle('hidden', !r.wish);
+  $('noteIn').value = r.note || ''; $('noteCnt').textContent = ($('noteIn').value.length) + '/70';
 }
 async function showResult(fresh = false) {
   await loadDB();
@@ -725,6 +732,7 @@ async function showResult(fresh = false) {
   if (fresh) await celebrate(score, cur.name);
   setRing($('resArc'), score); countUp($('resNum'), score, fresh ? 900 : 700);
 }
+$('noteIn').oninput = () => { const v = $('noteIn').value.slice(0, 70); updRec(cur.id, r => { r.note = v.trim(); }); $('noteCnt').textContent = v.length + '/70'; };
 $('labHead').onclick = () => setFold($('lab'), $('labFold'), !isOpen($('lab')));
 for (const [btn, f] of [['tgFav', 'fav'], ['tgWish', 'wish'], ['tgShelf', 'shelf']])
   $(btn).onclick = () => { updRec(cur.id, r => { r[f] = !r[f]; }); setToggles(); };
