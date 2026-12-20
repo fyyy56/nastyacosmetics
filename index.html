@@ -53,8 +53,6 @@ textarea{min-height:180px}
 .ing .nm{flex:1;word-break:break-word}.ing .lv{font-size:12px;color:var(--soft)}
 .det{padding:0 14px 12px 38px;font-size:14px;animation:pop .25s ease}
 .det p{margin:6px 0}.det b{color:var(--lilac)}.det small{color:var(--soft);display:block;margin-top:6px}
-.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
-.tabs button{width:auto;flex:none;padding:8px 12px;margin:0;font-size:14px}
 .hist{background:var(--card);border-radius:18px;margin:7px 0;display:flex;align-items:center;gap:10px;padding:10px 12px;box-shadow:0 2px 10px rgba(183,156,255,.12)}
 .hist .num{width:46px;height:46px;font-size:17px;box-shadow:none}
 .hist .t{flex:1;min-width:0}.hist .t b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -95,35 +93,144 @@ textarea{min-height:180px}
 @keyframes chipin{from{opacity:0;transform:scale(.4) translateY(10px)}to{opacity:1;transform:none}}
 .score .num{animation:pulse 2.8s ease-in-out infinite}
 @keyframes pulse{0%,100%{box-shadow:0 0 0 6px rgba(255,255,255,.7),0 6px 16px rgba(0,0,0,.08)}50%{box-shadow:0 0 0 11px rgba(255,255,255,.35),0 8px 22px rgba(0,0,0,.1)}}
-h1{animation:float 3.5s ease-in-out infinite}
 @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 .card,.hist{animation:pop .4s ease both}
 .hist{transition:transform .15s}.hist:active{transform:scale(.97)}
 button{position:relative;overflow:hidden}
 button:not(.sec):not(.x):not(.on)::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.4) 50%,transparent 70%);transform:translateX(-120%);animation:shine 4.5s ease-in-out infinite}
 @keyframes shine{0%,70%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+
+/* ===== редизайн ===== */
+.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.top{display:flex;align-items:center;gap:12px;margin:6px 0 16px}
+.top h1{margin:0;font-size:23px;text-align:left;line-height:1.1}.top .sub{margin:2px 0 0;text-align:left;font-size:13px}
+.top .mc{width:50px;height:58px;flex:none}
+.ht{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25;text-align:left}.ht b{font-size:16px}.ht small{font-weight:500;font-size:13px;opacity:.85}
+button.hero{display:flex;align-items:center;gap:14px;text-align:left;padding:16px;border-radius:26px;margin:4px 0 14px;box-shadow:0 12px 26px rgba(183,156,255,.5)}
+button.hero .ht b{font-size:16px}
+.hico{width:50px;height:50px;border-radius:17px;background:rgba(255,255,255,.28);display:grid;place-items:center;flex:none}.hico .ic{width:27px;height:27px}
+button.hero .chv{opacity:.85;width:20px;height:20px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 14px}.tiles.two{grid-template-columns:1fr 1fr}
+button.tile{background:#fff;color:var(--ink);box-shadow:0 4px 14px rgba(183,156,255,.22);padding:14px 4px 12px;margin:0;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:13px;line-height:1.2;border-radius:22px;border:0}
+button.tile::after,button.linkrow::after{display:none}
+button.tile.on{background:linear-gradient(135deg,#ffe3f0,#ebe3ff);box-shadow:0 4px 14px rgba(255,126,181,.35)}
+#tgRow .ic{width:22px;height:22px;color:#9a7bd6}#tgFav.on .ic{fill:#ff7fb5;stroke:#ff7fb5}#tgRow button.on .ic{color:#e0559a}
+.tico{width:42px;height:42px;border-radius:15px;display:grid;place-items:center;flex:none}.tico .ic{width:22px;height:22px}
+.t1{background:#ffe1ef;color:#e0559a}.t2{background:#e9e0ff;color:#7b5be0}.t3{background:#dff4ff;color:#2c8fc7}.t4{background:#ffe9d6;color:#e07b2b}.t5{background:#dff7ea;color:#2b9a68}
+button.linkrow{display:flex;align-items:center;gap:12px;background:#fff;color:var(--ink);text-align:left;padding:12px 14px;margin:0 0 14px;box-shadow:0 4px 14px rgba(183,156,255,.2);border-radius:22px}
+.linkrow .chv{color:var(--soft);width:18px;height:18px}.linkrow .ht b{font-size:15px}.linkrow .ht small{color:var(--soft)}
+.finder{display:flex;gap:8px;margin:0 0 14px}.finder input{flex:1;min-width:0;border-radius:20px;padding:13px 16px}.finder button{width:auto;margin:0;padding:0 20px;border-radius:20px}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:#fff;padding:5px;border-radius:22px;box-shadow:0 4px 14px rgba(183,156,255,.18);margin-top:4px}
+.tabs button{background:none;box-shadow:none;border:0;color:var(--soft);padding:9px 2px 8px;border-radius:17px;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:3px;margin:0;width:auto;transition:background .25s,color .25s}
+.tabs button .ic{width:20px;height:20px}
+.tabs button.on{background:linear-gradient(135deg,#ffdcec,#e8deff);color:var(--ink)}
+.ctitle{display:flex;align-items:center;gap:10px;font-weight:700}.ctitle .tico{width:32px;height:32px;border-radius:11px}.ctitle .ic{width:18px;height:18px}
+.empty{display:flex;flex-direction:column;align-items:center;gap:6px;padding:18px 10px 8px;color:var(--soft);text-align:center;font-size:14px}.empty .mc{width:84px;height:97px}
+.hist{border-radius:22px;padding:12px 14px;gap:12px}
+.mc{display:block}.mc svg{width:100%;height:100%;display:block;overflow:visible}
+.m-green{--mb:#a6ecc6;--ms:#6fd6a1}.m-yellow{--mb:#ffe6a3;--ms:#ffcf66}.m-red{--mb:#ffbcc2;--ms:#ff8f99}.m-pink{--mb:#ffd0e5;--ms:#ff9ec7}
+.msh{fill:rgba(74,63,92,.13);transform-box:fill-box;transform-origin:center;animation:shadow 2.6s ease-in-out infinite}
+.mbody{transform-box:fill-box;transform-origin:50% 100%;animation:bob 2.6s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0) scale(1,1)}50%{transform:translateY(-6px) scale(.985,1.015)}}
+@keyframes shadow{50%{transform:scale(.86);opacity:.65}}
+.eye{transform-box:fill-box;transform-origin:center;animation:blink 4.2s infinite}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.12)}}
+.wave{transform-box:view-box;transform-origin:158px 122px;animation:wave 1s ease-in-out infinite}
+@keyframes wave{0%,100%{transform:rotate(0)}50%{transform:rotate(-20deg)}}
+.sp{fill:#ffcf4d;transform-box:fill-box;transform-origin:center;animation:twinkle 1.7s ease-in-out infinite}.sp.b{animation-delay:.6s}.sp.c{animation-delay:1.1s}
+@keyframes twinkle{0%,100%{transform:scale(.4) rotate(0);opacity:.4}50%{transform:scale(1.1) rotate(20deg);opacity:1}}
+.tear{animation:tear 2.2s ease-in infinite}
+@keyframes tear{0%{opacity:0;transform:translateY(-4px)}30%{opacity:1}100%{opacity:0;transform:translateY(16px)}}
+.ring{position:relative;width:104px;height:104px;flex:none}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.trk{fill:none;stroke:rgba(183,156,255,.2);stroke-width:11}
+.arc{fill:none;stroke-width:11;stroke-linecap:round;stroke-dasharray:314.16;stroke-dashoffset:314.16;transition:stroke-dashoffset 1.2s cubic-bezier(.2,.8,.2,1)}
+.c-green .arc{stroke:url(#gGreen)}.c-yellow .arc{stroke:url(#gYellow)}.c-red .arc{stroke:url(#gRed)}
+.rn{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.rn b{font-size:32px;font-weight:800}.rn small{font-size:11px;color:var(--soft);margin-top:3px}
+.badge{position:relative;flex:none}.badge svg{width:100%;height:100%;transform:rotate(-90deg)}
+.badge .trk{stroke-width:4}.badge .arc{stroke-width:4;transition:none}
+.badge b{position:absolute;inset:0;display:grid;place-items:center;font-weight:800}
+.cmp .badge{margin:0 auto 6px}
+.score{gap:16px}.sbody{flex:1;min-width:0}.cap{margin-bottom:6px}
+.seg{display:flex;gap:3px;height:12px;border-radius:999px;overflow:hidden;margin:6px 0 8px}
+.seg span{display:block;transform-origin:left;animation:grow .9s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*90ms + 200ms)}
+.seg .high{background:var(--red)}.seg .moderate{background:var(--yellow)}.seg .low{background:var(--green)}.seg .unknown{background:#d9d3e6}
+@keyframes grow{from{transform:scaleX(0)}}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--soft)}
+.legend .dot{display:inline-block;width:9px;height:9px;margin-right:5px;box-shadow:none}
+.vrow{display:flex;gap:10px;align-items:flex-start;margin:9px 0;font-size:14px;line-height:1.4}
+.vbub{width:26px;height:26px;border-radius:9px;display:grid;place-items:center;flex:none}.vbub .ic{width:16px;height:16px;stroke-width:2.4}
+.vbub.ok{background:#dff7ea;color:#2b9a68}.vbub.warn{background:#fff0cf;color:#b27800}.vbub.bad{background:#ffe3e6;color:#c0394f}.vbub.q{background:#efeaf7;color:var(--soft)}
+.verdict .head{font-weight:600;margin:10px 0 4px}
+.banner b{display:flex;align-items:center;gap:6px;color:#e07b2b}.banner .ic{width:18px;height:18px}
+.ing .lv{padding:3px 10px;border-radius:999px;font-weight:600;font-size:12px}
+.lv.low{background:#e4f8ee;color:#2b8a5b}.lv.moderate{background:#fff3d2;color:#946a00}.lv.high{background:#ffe3e6;color:#c0394f}.lv.unknown{background:#f0ecf6;color:var(--soft)}
+.dot.low{box-shadow:0 0 0 4px #e4f8ee}.dot.moderate{box-shadow:0 0 0 4px #fff3d2}.dot.high{box-shadow:0 0 0 4px #ffe3e6}
+.chip .dot{box-shadow:none}
+.fall{z-index:120}
+.cele{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;opacity:0;transition:opacity .45s ease;cursor:pointer}
+.cele.in{opacity:1}
+.cele.c-green{background:radial-gradient(circle at 50% 28%,#f4fff9 0%,#d6f6e6 75%)}
+.cele.c-yellow{background:radial-gradient(circle at 50% 28%,#fffcec 0%,#ffedbd 78%)}
+.cele.c-red{background:radial-gradient(circle at 50% 28%,#fff6f7 0%,#ffdde2 78%)}
+.cele-inner{max-width:340px;width:100%}
+.cele .mc{width:168px;height:194px;margin:0 auto -4px;opacity:0}
+.cele.in .mc{animation:jump .85s cubic-bezier(.3,1.6,.5,1) .1s both}
+@keyframes jump{from{opacity:0;transform:translateY(90px) scale(.5)}to{opacity:1;transform:none}}
+.cele .ring{width:150px;height:150px;margin:0 auto 14px;opacity:0}.cele.in .ring{animation:rise .5s ease .25s both}
+.cele .rn b{font-size:50px}.cele .rn small{font-size:12px}
+.cele .trk{stroke:rgba(74,63,92,.1)}
+.cele-title{font-size:27px;font-weight:800;opacity:0}.cele-sub{font-size:16px;color:var(--soft);margin-top:2px;opacity:0}
+.cele-name{font-size:14px;font-weight:600;margin-top:10px;opacity:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cele-hint{font-size:12px;color:var(--soft);margin-top:22px;opacity:0}
+.cele.in .cele-title{animation:rise .5s ease 1.1s both}.cele.in .cele-sub{animation:rise .5s ease 1.25s both}
+.cele.in .cele-name{animation:rise .5s ease 1.4s both}.cele.in .cele-hint{animation:rise .5s ease 2s both}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.fall{display:none}.lab .ing{opacity:1;transform:none}.chip{opacity:1}}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<linearGradient id="gGreen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9aeec4"/><stop offset="1" stop-color="#37c486"/></linearGradient>
+<linearGradient id="gYellow" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe58f"/><stop offset="1" stop-color="#ffb938"/></linearGradient>
+<linearGradient id="gRed" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb0b0"/><stop offset="1" stop-color="#ff6477"/></linearGradient>
+<symbol id="i-scan" viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M7.5 9v6M11 9v6M14.5 9v6M17 9v6"/></symbol>
+<symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></symbol>
+<symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M4 18l5-5 4 4 3-3 4 4"/></symbol>
+<symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20l1-4L16 5a2.1 2.1 0 0 1 3 3L8 19l-4 1z"/><path d="M14 7l3 3"/></symbol>
+<symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4M5 5h11l-2 4 2 4H5"/></symbol>
+<symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></symbol>
+<symbol id="i-bag" viewBox="0 0 24 24"><path d="M3 4h2l2 11h11l2-8H6.2"/><circle cx="9" cy="19" r="1.4"/><circle cx="17" cy="19" r="1.4"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+<symbol id="i-flask" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4A2 2 0 0 0 19 18l-5-9V3"/><path d="M7.5 15h9"/></symbol>
+<symbol id="i-scale" viewBox="0 0 24 24"><path d="M12 4v16M6 20h12M5 8h14M5 8l-3 7a3 3 0 0 0 6 0zM19 8l-3 7a3 3 0 0 0 6 0z"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></symbol>
+<symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.7 1.8 1.8.7-1.8.7L19 21l-.7-1.8-1.8-.7 1.8-.7z"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17.3v.01"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+<symbol id="i-q" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17v.01"/></symbol>
+</defs></svg>
 <main>
-<h1>🧴 Сканер состава</h1>
-<p class="sub">узнай, что у баночки внутри 🌸</p>
+<header class="top"><div id="mascotTop"></div><div><h1>Сканер состава</h1><p class="sub">узнай, что у баночки внутри</p></div></header>
 
 <!-- ГЛАВНЫЙ ЭКРАН -->
 <section id="home">
-  <button id="btnScan">📷 Сканировать штрихкод</button>
-  <div class="row" style="gap:8px"><button class="sec" id="btnPhoto" style="flex:2">📸 Сфоткать состав</button><button class="sec" id="btnGal" style="flex:1" aria-label="Выбрать фото из галереи">🖼 Галерея</button></div>
-  <button class="sec" id="btnText">✍️ Вставить состав текстом</button>
-  <div class="row" style="margin-top:8px">
-    <input id="codeIn" inputmode="numeric" placeholder="или штрихкод цифрами">
-    <button class="small" id="btnCode" style="flex:none">Найти</button>
+  <button id="btnScan" class="hero"><span class="hico"><svg class="ic"><use href="#i-scan"/></svg></span><span class="ht"><b>Сканировать штрихкод</b><small>наведи камеру на баночку</small></span><svg class="ic chv"><use href="#i-arrow"/></svg></button>
+  <div class="tiles">
+    <button class="tile" id="btnPhoto"><span class="tico t1"><svg class="ic"><use href="#i-camera"/></svg></span>Фото состава</button>
+    <button class="tile" id="btnGal" aria-label="Выбрать фото из галереи"><span class="tico t2"><svg class="ic"><use href="#i-image"/></svg></span>Из галереи</button>
+    <button class="tile" id="btnText"><span class="tico t3"><svg class="ic"><use href="#i-pen"/></svg></span>Вписать текстом</button>
   </div>
-  <button class="sec" id="btnFlags" style="margin-top:12px">🚩 Мои флаги: чего я избегаю</button>
-  <div class="tabs" id="tabs" style="margin-top:14px"></div>
+  <div class="finder"><input id="codeIn" inputmode="numeric" placeholder="или штрихкод цифрами"><button class="small" id="btnCode">Найти</button></div>
+  <button class="linkrow" id="btnFlags"><span class="tico t4"><svg class="ic"><use href="#i-flag"/></svg></span><span class="ht"><b>Мои флаги</b><small>чего я избегаю в составе</small></span><svg class="ic chv"><use href="#i-arrow"/></svg></button>
+  <div class="tabs" id="tabs"></div>
   <div id="shelfBox" class="card hidden"></div>
   <div id="histList" style="margin-top:8px"></div>
-  <div class="card" id="offBox"><b>📥 Офлайн-режим</b><div class="mini" id="offMsg" style="margin-top:6px"></div><button class="sec" id="btnOffline" style="margin-top:8px">Скачать для офлайна</button></div>
+  <div class="card" id="offBox"><div class="ctitle"><span class="tico t3"><svg class="ic"><use href="#i-download"/></svg></span><span>Офлайн-режим</span></div><div class="mini" id="offMsg" style="margin-top:6px"></div><button class="sec" id="btnOffline" style="margin-top:8px">Скачать для офлайна</button></div>
   <p class="note">Оценка справочная и не заменяет совет врача. Продукты — Open Beauty Facts. Таблица рисков — ingredients.json.</p>
 </section>
 
@@ -136,28 +243,23 @@ button:not(.sec):not(.x):not(.on)::after{content:"";position:absolute;inset:0;ba
   <div id="edMsg" class="msg"></div>
   <input id="edName" placeholder="Название (необязательно)">
   <textarea id="edText" placeholder="Состав: Aqua, Glycerin, ..." style="margin-top:8px"></textarea>
-  <div class="row" style="gap:8px"><button class="sec" id="btnPhoto2" style="flex:2">📸 Сфоткать состав</button><button class="sec" id="btnGal2" style="flex:1" aria-label="Выбрать фото из галереи">🖼 Галерея</button></div>
+  <div class="tiles two" style="margin-top:10px"><button class="tile" id="btnPhoto2"><span class="tico t1"><svg class="ic"><use href="#i-camera"/></svg></span>Сфоткать состав</button><button class="tile" id="btnGal2"><span class="tico t2"><svg class="ic"><use href="#i-image"/></svg></span>Из галереи</button></div>
   <button id="btnAnalyze">✨ Разобрать</button>
   <button class="sec" id="btnEdBack">Назад</button>
 </section>
 
 <section id="result" class="hidden">
   <div id="resTitle" style="font-weight:700;font-size:18px"></div>
-  <div class="card score"><div class="num" id="resNum"></div><div><div class="cap" id="resCap"></div><div class="mini" id="resSum"></div></div></div>
+  <div class="card score"><div class="ring" id="resRing"><svg viewBox="0 0 120 120"><circle class="trk" cx="60" cy="60" r="50"/><circle class="arc" id="resArc" cx="60" cy="60" r="50"/></svg><div class="rn"><b id="resNum"></b><small>из 100</small></div></div><div class="sbody"><div class="cap" id="resCap"></div><div id="resSum"></div></div></div>
   <div id="resFlags"></div>
   <div class="card" id="resWhy"></div>
-  <div class="row" style="gap:6px">
-    <button class="sec small" id="tgFav">💖</button>
-    <button class="sec small" id="tgWish">🛒</button>
-    <button class="sec small" id="tgShelf">🏠</button>
-  </div>
+  <div class="tiles" id="tgRow"><button class="tile" id="tgFav"></button><button class="tile" id="tgWish"></button><button class="tile" id="tgShelf"></button></div>
   <div class="lab" id="lab">
-    <div class="labhead" id="labHead"><span style="font-size:22px">🧪</span><span class="ttl">Лаборатория состава<small id="labSub"></small></span><span class="chev">⌄</span></div>
+    <div class="labhead" id="labHead"><span class="tico t5"><svg class="ic"><use href="#i-flask"/></svg></span><span class="ttl">Лаборатория состава<small id="labSub"></small></span><span class="chev">⌄</span></div>
     <div class="fold" id="labFold"><div class="labbody" id="resList"></div></div>
   </div>
-  <button class="sec" id="btnCompare">⚖️ Сравнить с другим продуктом</button>
-  <button class="sec" id="btnEdit">Поправить текст состава</button>
-  <button class="sec" id="btnResBack">🏡 На главную</button>
+  <button class="linkrow" id="btnCompare" style="margin-top:14px"><span class="tico t2"><svg class="ic"><use href="#i-scale"/></svg></span><span class="ht"><b>Сравнить с другим</b><small>выбери продукт из истории</small></span><svg class="ic chv"><use href="#i-arrow"/></svg></button>
+  <div class="tiles two"><button class="tile" id="btnEdit"><span class="tico t3"><svg class="ic"><use href="#i-pen"/></svg></span>Поправить состав</button><button class="tile" id="btnResBack"><span class="tico t1"><svg class="ic"><use href="#i-home"/></svg></span>На главную</button></div>
 </section>
 
 <section id="flags" class="hidden">
@@ -181,6 +283,14 @@ button:not(.sec):not(.x):not(.on)::after{content:"";position:absolute;inset:0;ba
   <button class="sec" id="btnCmpBack">Назад</button>
 </section>
 
+<div id="cele" class="cele hidden" role="status">
+  <div class="cele-inner">
+    <div id="celeMascot"></div>
+    <div class="ring" id="celeRing"><svg viewBox="0 0 120 120"><circle class="trk" cx="60" cy="60" r="50"/><circle class="arc" id="celeArc" cx="60" cy="60" r="50"/></svg><div class="rn"><b id="celeNum">0</b><small>из 100</small></div></div>
+    <div class="cele-title" id="celeTitle"></div><div class="cele-sub" id="celeSub"></div><div class="cele-name" id="celeName"></div>
+    <div class="cele-hint">нажми, чтобы продолжить</div>
+  </div>
+</div>
 <input type="file" id="file" accept="image/*" capture="environment" class="hidden">
 <input type="file" id="fileGal" accept="image/*" class="hidden">
 </main>
@@ -353,15 +463,81 @@ function buildVerdict(items, score, capped) {
   const present = FLAGS.filter(f => has(f.key)).map(f => f.key);
   const clean = ['fragrance', 'paraben', 'sulfate', 'alcohol', 'silicone', 'essoil', 'phenoxy'].filter(k => !has(k));
   const parts = [];
+  const P = (k, t) => parts.push({ k, t });
   if (n >= 4 && c.unknown / n <= 0.4) {
-    if (clean.length >= 3) parts.push('✅ Подойдёт, если хочешь без: ' + clean.slice(0, 4).map(lab).join(', ') + '. Их тут не нашла.');
-    else if (clean.length) parts.push('✅ Нет: ' + clean.map(lab).join(', ') + '.');
+    if (clean.length >= 3) P('ok', 'Подойдёт, если хочешь без: ' + clean.slice(0, 4).map(lab).join(', ') + '. Их тут не нашла.');
+    else if (clean.length) P('ok', 'Нет: ' + clean.map(lab).join(', ') + '.');
   }
   const warn = present.filter(k => ['fragrance', 'essoil', 'isothiaz', 'formaldehyde', 'sulfate', 'alcohol'].includes(k));
-  if (warn.length) parts.push('⚠️ Осторожнее при чувствительной коже или аллергиях: есть ' + warn.map(lab).join(', ') + '.');
-  if (capped) parts.push('🔴 Есть ингредиент с высоким риском, поэтому балл не выше ' + CONFIG.maxIfAnyHigh + '.');
-  if (c.unknown / n > 0.3) parts.push(`❔ ${c.unknown} из ${n} ингредиентов не знаю, так что вывод примерный.`);
+  if (warn.length) P('warn', 'Осторожнее при чувствительной коже или аллергиях: есть ' + warn.map(lab).join(', ') + '.');
+  if (capped) P('bad', 'Есть ингредиент с высоким риском, поэтому балл не выше ' + CONFIG.maxIfAnyHigh + '.');
+  if (c.unknown / n > 0.3) P('q', `${c.unknown} из ${n} ингредиентов не знаю, так что вывод примерный.`);
   return { head, parts };
+}
+
+
+/* ---------- иконки, маскот, кольца ---------- */
+const SVGNS = 'http://www.w3.org/2000/svg';
+function ic(name) { const s = document.createElementNS(SVGNS, 'svg'); s.setAttribute('class', 'ic'); const u = document.createElementNS(SVGNS, 'use'); u.setAttribute('href', '#' + name); s.append(u); return s; }
+function ctitle(icn, text, t) { const d = el('div', 'ctitle'), i = el('span', 'tico ' + (t || 't2')); i.append(ic(icn)); d.append(i, el('span', null, text)); return d; }
+const M_STROKE = 'stroke="#4a3f5c" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"';
+const M_ARMS = {
+  happy: '<g stroke="var(--ms)" stroke-width="13" stroke-linecap="round" fill="none"><path d="M42 122q-26-4-30-32"/><g class="wave"><path d="M158 122q26-4 30-32"/></g></g>',
+  ok: '<g stroke="var(--ms)" stroke-width="13" stroke-linecap="round" fill="none"><path d="M42 130q-18 10-16 36"/><path d="M158 130q18 10 16 36"/></g>',
+  sad: '<g stroke="var(--ms)" stroke-width="13" stroke-linecap="round" fill="none"><path d="M42 134q-14 14-10 38"/><path d="M158 134q14 14 10 38"/></g>',
+};
+const M_FACE = {
+  happy: `<path class="eye" d="M70 116q10-15 20 0" ${M_STROKE}/><path class="eye" d="M110 116q10-15 20 0" ${M_STROKE}/><path d="M84 132q16 26 32 0z" fill="#ff7a9a" stroke="#4a3f5c" stroke-width="4.5" stroke-linejoin="round"/>`,
+  ok: `<circle class="eye" cx="80" cy="116" r="6.5" fill="#4a3f5c"/><circle class="eye" cx="120" cy="116" r="6.5" fill="#4a3f5c"/><circle cx="82" cy="114" r="2" fill="#fff"/><circle cx="122" cy="114" r="2" fill="#fff"/><path d="M88 136q12 7 24 0" ${M_STROKE}/>`,
+  sad: `<circle class="eye" cx="80" cy="118" r="6.5" fill="#4a3f5c"/><circle class="eye" cx="120" cy="118" r="6.5" fill="#4a3f5c"/><circle cx="82" cy="116" r="2" fill="#fff"/><circle cx="122" cy="116" r="2" fill="#fff"/><path d="M67 109l20-8M133 109l-20-8" ${M_STROKE}/><path d="M86 144q14-14 28 0" ${M_STROKE}/><path class="tear" d="M132 128q-6 10 0 13q6-3 0-13z" fill="#8fd3ff"/>`,
+};
+const M_SPARK = '<path class="sp" d="M22 40l4 10 10 4-10 4-4 10-4-10-10-4 10-4z"/><path class="sp b" d="M178 30l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/><path class="sp c" d="M172 188l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/>';
+function mascot(mood, tone) {
+  const d = el('div', 'mc m-' + tone);
+  d.innerHTML = '<svg viewBox="0 0 200 230" aria-hidden="true"><ellipse class="msh" cx="100" cy="222" rx="54" ry="7"/>' + (mood === 'happy' ? M_SPARK : '') +
+    '<g class="mbody">' + M_ARMS[mood] +
+    '<rect x="94" y="18" width="12" height="26" rx="4" fill="var(--ms)"/><path d="M70 14a8 8 0 0 1 8-8h40a8 8 0 0 1 8 8v4a4 4 0 0 1-4 4H74a4 4 0 0 1-4-4z" fill="var(--ms)"/>' +
+    '<rect x="76" y="40" width="48" height="16" rx="6" fill="#fff" opacity=".9"/>' +
+    '<rect x="38" y="52" width="124" height="160" rx="52" fill="var(--mb)"/>' +
+    '<path d="M56 100q0-28 20-38" stroke="#fff" stroke-width="8" stroke-linecap="round" fill="none" opacity=".65"/>' +
+    '<rect x="62" y="156" width="76" height="40" rx="14" fill="#fff" opacity=".55"/>' +
+    '<path d="M100 187s-12-7-12-15a6.5 6.5 0 0 1 12-3 6.5 6.5 0 0 1 12 3c0 8-12 15-12 15z" fill="var(--ms)"/>' +
+    '<ellipse cx="62" cy="131" rx="10" ry="6.5" fill="#ff8fbb" opacity=".5"/><ellipse cx="138" cy="131" rx="10" ry="6.5" fill="#ff8fbb" opacity=".5"/>' +
+    M_FACE[mood] + '</g></svg>';
+  return d;
+}
+function emptyState(text) { const d = el('div', 'empty'); d.append(mascot('ok', 'pink'), el('div', null, text)); return d; }
+function setRing(arc, score, reset) {
+  const C = 314.16;
+  if (reset) { arc.style.transition = 'none'; arc.style.strokeDashoffset = C; arc.getBoundingClientRect(); arc.style.transition = ''; return; }
+  arc.style.strokeDashoffset = C * (1 - score / 100);
+}
+function badge(score, size) {
+  const r = size / 2 - 4, C = 2 * Math.PI * r, d = el('div', 'badge c-' + colorOf(score));
+  d.style.width = d.style.height = size + 'px';
+  d.innerHTML = `<svg viewBox="0 0 ${size} ${size}"><circle class="trk" cx="${size / 2}" cy="${size / 2}" r="${r}"/><circle class="arc" cx="${size / 2}" cy="${size / 2}" r="${r}" style="stroke-dasharray:${C};stroke-dashoffset:${C * (1 - score / 100)}"/></svg><b style="font-size:${Math.round(size * 0.34)}px">${score}</b>`;
+  return d;
+}
+/* экран-награда после успешного скана: маскот, кольцо с баллом, подпись; сам закрывается */
+function celebrate(score, name) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return Promise.resolve();
+  return new Promise((done) => {
+    const root = $('cele'), tone = colorOf(score);
+    root.className = 'cele c-' + tone;
+    const mood = score >= CONFIG.green ? 'happy' : score >= CONFIG.yellow ? 'ok' : 'sad';
+    const mw = $('celeMascot'); mw.textContent = ''; mw.append(mascot(mood, tone));
+    $('celeRing').className = 'ring c-' + tone; setRing($('celeArc'), 0, true);
+    $('celeNum').textContent = '0';
+    $('celeTitle').textContent = score >= 90 ? 'Отлично!' : score >= CONFIG.green ? 'Хороший результат!' : score >= CONFIG.yellow ? 'Неплохо, но есть нюансы' : 'Стоит присмотреться';
+    $('celeSub').textContent = captionOf(score);
+    $('celeName').textContent = name || '';
+    root.classList.remove('hidden'); void root.offsetWidth; root.classList.add('in');
+    setTimeout(() => { setRing($('celeArc'), score); countUp($('celeNum'), score, 1300); }, 500);
+    if (score >= CONFIG.confettiFrom) setTimeout(confetti, 900);
+    let closed = false;
+    const close = () => { if (closed) return; closed = true; root.classList.remove('in'); setTimeout(() => { root.className = 'cele hidden'; done(); }, 480); };
+    root.onclick = close; setTimeout(close, 4300);
+  });
 }
 
 /* ---------- история ---------- */
@@ -372,9 +548,9 @@ const getRec = (id) => getHist().find(z => z.id === id);
 function updRec(id, fn) { const h = getHist(), r = h.find(z => z.id === id); if (r) { fn(r); setHist(h); } return r; }
 
 let tab = 'hist';
-const TABS = [['hist', '🕘 История'], ['fav', '💖 Любимое'], ['wish', '🛒 Куплю'], ['shelf', '🏠 Моя полка']];
+const TABS = [['hist', 'i-clock', 'История'], ['fav', 'i-heart', 'Любимое'], ['wish', 'i-bag', 'Куплю'], ['shelf', 'i-home', 'Полка']];
 const TABFIELD = { fav: 'fav', wish: 'wish', shelf: 'shelf' };
-const EMPTY = { hist: 'Пока пусто. Отсканируй что-нибудь 🌸', fav: 'Нажми 💖 у продукта — он появится здесь.', wish: 'Нажми 🛒 у продукта, который хочешь купить.', shelf: 'Нажми 🏠 у того, чем уже пользуешься.' };
+const EMPTY = { hist: 'Пока пусто. Отсканируй что-нибудь!', fav: 'Нажми на сердечко у продукта, и он появится здесь.', wish: 'Отметь «Куплю» у продукта, который хочешь взять.', shelf: 'Отметь «У меня» у того, чем уже пользуешься.' };
 
 async function shelfCheck() {
   await loadDB();
@@ -395,8 +571,8 @@ async function shelfCheck() {
 async function renderHist() {
   const lines = tab === 'shelf' ? await shelfCheck() : null;   // сначала считаем, потом рисуем (без гонок)
   const tabs = $('tabs'); tabs.textContent = '';
-  for (const [k, label] of TABS) {
-    const b = el('button', 'sec' + (k === tab ? ' on' : ''), label);
+  for (const [k, icn, label] of TABS) {
+    const b = el('button', 'sec' + (k === tab ? ' on' : '')); b.append(ic(icn), label);
     b.onclick = () => { tab = k; renderHist(); };
     tabs.append(b);
   }
@@ -409,14 +585,14 @@ async function renderHist() {
     sb.append(el('b', null, '🔎 Проверка полки'));
     for (const line of lines) sb.append(el('div', 'mini', line));
   } else sb.classList.add('hidden');
-  if (!h.length) { box.append(el('div', 'msg', EMPTY[tab])); return; }
+  if (!h.length) { box.append(emptyState(EMPTY[tab])); return; }
   for (const e of h) {
     const row = el('div', 'hist');
     const t = el('div', 't');
     t.append(el('b', null, e.name || 'Без названия'),
       el('span', null, new Date(e.date).toLocaleDateString('ru-RU') + (e.fav ? ' 💖' : '') + (e.wish ? ' 🛒' : '') + (e.shelf ? ' 🏠' : '')));
     const x = el('button', 'x', '🗑'); x.setAttribute('aria-label', 'Удалить');
-    row.append(el('div', 'num ' + colorOf(e.score), e.score), t, x);
+    row.append(badge(e.score, 48), t, x);
     row.onclick = (ev) => { if (ev.target === x) return; cur = { id: e.id, name: e.name, barcode: e.barcode, text: e.text }; showResult(); };
     x.onclick = () => { if (confirm('Удалить насовсем?')) { setHist(getHist().filter(z => z.id !== e.id)); renderHist(); } };
     box.append(row);
@@ -446,20 +622,20 @@ function confetti() {
     document.body.append(s); setTimeout(() => s.remove(), 4800);
   }
 }
-function countUp(node, to) {
+function countUp(node, to, dur = 700) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) { node.textContent = to; return; }
   const t0 = performance.now();
-  (function step(t) { const k = Math.min(1, (t - t0) / 700); node.textContent = Math.round(to * k); if (k < 1) requestAnimationFrame(step); })(t0);
+  (function step(t) { const k = Math.min(1, (t - t0) / dur); node.textContent = Math.round(to * k); if (k < 1) requestAnimationFrame(step); })(t0);
 }
 
 function setToggles() {
   const r = getRec(cur.id) || {};
-  const set = (id, on, a, b) => { const n = $(id); n.textContent = on ? b : a; n.classList.toggle('on', !!on); };
-  set('tgFav', r.fav, '🤍 В любимое', '💖 Любимое');
-  set('tgWish', r.wish, '🛒 Куплю', '🛒 В списке ✓');
-  set('tgShelf', r.shelf, '🏠 У меня', '🏠 На полке ✓');
+  const set = (id, on, icn, a, b) => { const n = $(id); n.textContent = ''; n.append(ic(icn), on ? b : a); n.classList.toggle('on', !!on); };
+  set('tgFav', r.fav, 'i-heart', 'В любимое', 'Любимое');
+  set('tgWish', r.wish, 'i-bag', 'Куплю', 'В списке');
+  set('tgShelf', r.shelf, 'i-home', 'У меня', 'На полке');
 }
-async function showResult() {
+async function showResult(fresh = false) {
   await loadDB();
   const { score, items, capped } = analyze(cur.text);
   if (!items.length) { openEditor('Не нашла ни одного ингредиента — проверь текст 🔍', true); return; }
@@ -471,27 +647,34 @@ async function showResult() {
   setHist(h);
 
   $('resTitle').textContent = cur.name || 'Без названия';
-  const num = $('resNum'); num.className = 'num ' + colorOf(score); countUp(num, score);
+  $('resRing').className = 'ring c-' + colorOf(score); setRing($('resArc'), 0, true); $('resNum').textContent = fresh ? '0' : score;
   $('resCap').textContent = captionOf(score);
   const c = { high: 0, moderate: 0, low: 0, unknown: 0 }; items.forEach(x => c[x.risk]++);
-  $('resSum').textContent = `🔴 ${c.high} · 🟡 ${c.moderate} · 🟢 ${c.low} · ⚪ ${c.unknown}`;
-  if (score >= CONFIG.confettiFrom) confetti();
+  const sm = $('resSum'); sm.textContent = '';
+  const seg = el('div', 'seg'), lg = el('div', 'legend');
+  [['high', 'высокий'], ['moderate', 'средний'], ['low', 'низкий'], ['unknown', 'не знаю']].forEach(([k, l], i) => {
+    if (!c[k]) return;
+    const sp = el('span', k); sp.style.flex = c[k]; sp.style.setProperty('--i', i); seg.append(sp);
+    const g = el('span'); g.append(el('i', 'dot ' + k), c[k] + ' ' + l); lg.append(g);
+  });
+  sm.append(seg, lg);
 
   // мои флаги
   const fb = $('resFlags'); fb.textContent = '';
   const flagged = items.filter(x => x.flags.length);
   if (flagged.length) {
     const b = el('div', 'banner');
-    b.append(el('b', null, `🚩 Из твоих флагов: ${flagged.length}`));
+    const bt = el('b'); bt.append(ic('i-flag'), `Из твоих флагов: ${flagged.length}`); b.append(bt);
     b.append(el('div', 'mini', [...new Set(flagged.flatMap(x => x.flags))].join(' · ')));
     fb.append(b);
   }
   // почему такой балл: краткий вывод + главные ингредиенты
   const why = $('resWhy'); why.textContent = '';
-  why.append(el('b', null, '🔍 Почему такой балл'));
+  why.append(ctitle('i-sparkle', 'Почему такой балл', 't1'));
   const V = buildVerdict(items, score, capped);
-  const vd = el('div', 'verdict'); vd.append(el('div', null, V.head));
-  for (const p of V.parts) vd.append(el('div', 'fit', p));
+  const vd = el('div', 'verdict'); vd.append(el('div', 'head', V.head));
+  const VI = { ok: 'i-check', warn: 'i-alert', bad: 'i-x', q: 'i-q' };
+  for (const p of V.parts) { const row = el('div', 'vrow'), bub = el('span', 'vbub ' + p.k); bub.append(ic(VI[p.k])); row.append(bub, el('div', null, p.t)); vd.append(row); }
   why.append(vd);
   const top = items.filter(x => x.penalty >= 0.5).sort((a, b) => b.penalty - a.penalty).slice(0, 4);
   const chips = el('div', 'chips');
@@ -508,7 +691,7 @@ async function showResult() {
   items.forEach((x, idx) => {
     const box = el('div', 'ing'), head = el('div');
     box.style.setProperty('--i', Math.min(idx, 14));
-    head.append(el('span', 'dot ' + x.risk), el('span', 'nm', x.name + (x.flags.length ? ' 🚩' : '')), el('span', 'lv', LEVEL_RU[x.risk]), el('span', 'chev', '⌄'));
+    head.append(el('span', 'dot ' + x.risk), el('span', 'nm', x.name.replace(/\//g, '/\u200b') + (x.flags.length ? ' 🚩' : '')), el('span', 'lv ' + x.risk, LEVEL_RU[x.risk]), el('span', 'chev', '⌄'));
     const det = el('div', 'det fold'), inner = el('div', 'inner'); det.append(inner);
     const add = (lab, txt) => { const p = el('p'); p.append(el('b', null, lab + ' '), txt); inner.append(p); };
     if (x.what) { add('Что это:', x.what); add('На что влияет:', x.effect); }
@@ -528,6 +711,8 @@ async function showResult() {
   });
   setToggles();
   show('result');
+  if (fresh) await celebrate(score, cur.name);
+  setRing($('resArc'), score); countUp($('resNum'), score, fresh ? 900 : 700);
 }
 $('labHead').onclick = () => setFold($('lab'), $('labFold'), !isOpen($('lab')));
 for (const [btn, f] of [['tgFav', 'fav'], ['tgWish', 'wish'], ['tgShelf', 'shelf']])
@@ -541,7 +726,7 @@ function openPick() {
   for (const e of h) {
     const row = el('div', 'hist'), t = el('div', 't');
     t.append(el('b', null, e.name || 'Без названия'), el('span', null, new Date(e.date).toLocaleDateString('ru-RU')));
-    row.append(el('div', 'num ' + colorOf(e.score), e.score), t);
+    row.append(badge(e.score, 48), t);
     row.onclick = () => openCompare(getRec(cur.id), e);
     box.append(row);
   }
@@ -554,7 +739,7 @@ function openCompare(a, b) {
   const cmp = el('div', 'cmp');
   for (const [r, R] of [[a, A], [b, B]]) {
     const card = el('div', 'card');
-    card.append(el('div', 'num ' + colorOf(R.score), R.score), el('b', null, r.name || 'Без названия'));
+    card.append(badge(R.score, 76), el('b', null, r.name || 'Без названия'));
     cmp.append(card);
   }
   body.append(cmp);
@@ -614,7 +799,7 @@ async function lookupBarcode(code) {
     cur.name = [p.brands, p.product_name].filter(Boolean).join(' — ');
     cur.text = p.ingredients_text_en || p.ingredients_text || '';
     if (!cur.text.trim()) { openEditor('Продукт найден, но состава в базе нет. Сфоткай состав 📸', true); return; }
-    showResult();
+    showResult(true);
   } catch (e) {
     openEditor((navigator.onLine ? 'Не получилось связаться с базой (' + (e.message || e) + ').' : 'Нет интернета, поэтому базу продуктов не открыть.') + ' Можно сфоткать состав или вставить текст.', true);
   }
@@ -764,6 +949,7 @@ async function ocr(file) {
 /* ---------- кнопки ---------- */
 $('btnOffline').onclick = warmOffline;
 renderOffline();
+$('mascotTop').replaceWith(Object.assign(mascot('happy', 'pink'), { id: 'mascotTop' }));
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 $('btnScan').onclick = startScanner;
 $('btnScanStop').onclick = goHome;
@@ -777,7 +963,7 @@ const pickGal = () => { $('fileGal').value = ''; $('fileGal').click(); };
 $('btnGal').onclick = () => { cur = { name: '', text: '' }; pickGal(); };
 $('btnGal2').onclick = () => { cur.name = $('edName').value; pickGal(); };
 $('fileGal').onchange = (e) => { const f = e.target.files[0]; if (f) ocr(f); };
-$('btnAnalyze').onclick = () => { cur.name = $('edName').value.trim(); cur.text = $('edText').value; showResult(); };
+$('btnAnalyze').onclick = () => { cur.name = $('edName').value.trim(); cur.text = $('edText').value; showResult(true); };
 $('btnEdBack').onclick = goHome;
 $('btnEdit').onclick = () => openEditor('Поправь текст и нажми «Разобрать».');
 $('btnResBack').onclick = goHome;
