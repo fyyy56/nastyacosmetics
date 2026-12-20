@@ -257,7 +257,11 @@ button.buybtn::after{display:none}.buybtn .ic{width:15px;height:15px;stroke-widt
 
 <section id="scanner" class="hidden">
   <div id="reader"></div>
+  <div class="card" style="margin-top:12px"><div class="mini">Маленький штрихкод? Отодвинь телефон на 10–15 см: камере нужно время на фокус. Тапни по картинке, чтобы навести резкость.</div>
+    <div id="camTools" class="hidden" style="margin-top:10px"><input type="range" id="zoomR" aria-label="Приближение" style="width:100%"><button class="sec small hidden" id="torchB" style="margin-top:6px">Фонарик</button></div></div>
+  <div class="tiles two" style="margin-top:12px"><button class="tile" id="bcCamB"><span class="tico t1"><svg class="ic"><use href="#i-camera"/></svg></span>Сфоткать штрихкод</button><button class="tile" id="bcGalB"><span class="tico t2"><svg class="ic"><use href="#i-image"/></svg></span>Из галереи</button></div>
   <button class="sec" id="btnScanStop">Отмена</button>
+  <div id="reader2" class="hidden"></div>
 </section>
 
 <section id="editor" class="hidden">
@@ -319,6 +323,8 @@ button.buybtn::after{display:none}.buybtn .ic{width:15px;height:15px;stroke-widt
 <input type="file" id="photoCam" accept="image/*" capture="environment" class="hidden">
 <input type="file" id="photoGal" accept="image/*" class="hidden">
 <div id="lb" class="lb hidden"><img id="lbImg" alt="Фото продукта"><div class="acts"><button class="sec" id="lbClose">Закрыть</button><button class="sec" id="lbDel" style="color:#c0394f">Удалить фото</button></div></div>
+<input type="file" id="bcCam" accept="image/*" capture="environment" class="hidden">
+<input type="file" id="bcGal" accept="image/*" class="hidden">
 <input type="file" id="fileGal" accept="image/*" class="hidden">
 </main>
 
@@ -861,28 +867,72 @@ async function startScanner() {
     scanner = new Html5Qrcode('reader', { formatsToSupport: [F.EAN_13, F.EAN_8, F.UPC_A, F.UPC_E], verbose: false });
     await scanner.start({ facingMode: 'environment' }, { fps: 10, qrbox: { width: 260, height: 140 } },
       (code) => { stopScanner().then(() => lookupBarcode(code)); }, () => {});
+    tuneCamera();
   } catch (e) {
     show('home');
     alert('Камера не запустилась: ' + (e && e.message || e) + '\nПроверь, что страница открыта по https и камера разрешена для Safari.');
   }
 }
+/* по возможности просим у камеры больше пикселей и постоянный автофокус; зум и фонарик показываем, только если телефон их разрешает */
+async function tuneCamera() {
+  const sc = scanner; if (!sc) return;
+  try { await sc.applyVideoConstraints({ width: { ideal: 1920 }, height: { ideal: 1080 }, advanced: [{ focusMode: 'continuous' }] }); }
+  catch (_) { try { await sc.applyVideoConstraints({ advanced: [{ focusMode: 'continuous' }] }); } catch (__) {} }
+  try {
+    const cap = sc.getRunningTrackCameraCapabilities(), z = cap.zoomFeature(), t = cap.torchFeature();
+    const zr = $('zoomR'); let any = false;
+    if (z && z.isSupported()) { zr.min = z.min(); zr.max = Math.min(z.max(), z.min() + 4 * (z.step() || 0.1) * 10); zr.step = z.step() || 0.1; zr.value = z.value() || z.min(); zr.oninput = () => z.apply(+zr.value); zr.classList.remove('hidden'); any = true; } else zr.classList.add('hidden');
+    const tb = $('torchB');
+    if (t && t.isSupported()) { let on = false; tb.onclick = async () => { on = !on; try { await t.apply(on); tb.classList.toggle('on', on); } catch (_) {} }; tb.classList.remove('hidden'); any = true; } else tb.classList.add('hidden');
+    $('camTools').classList.toggle('hidden', !any);
+  } catch (_) { $('camTools').classList.add('hidden'); }
+}
+/* запасной путь: штрихкод читается не с живого видео, а с обычной фотографии (там работает нормальный автофокус камеры) */
+async function decodeBarcodeFile(file) {
+  if (!file) return;
+  await stopScanner();
+  cur = { name: '', text: '' }; show('editor'); $('edMsg').className = 'msg'; $('edMsg').textContent = '🔎 Читаю штрихкод с фото…'; $('edName').value = ''; $('edText').value = '';
+  try {
+    if (!window.Html5Qrcode) await loadScript('lib/html5-qrcode.min.js');
+    const F = Html5QrcodeSupportedFormats, q = new Html5Qrcode('reader2', { formatsToSupport: [F.EAN_13, F.EAN_8, F.UPC_A, F.UPC_E], verbose: false });
+    const img = await loadImg(file); let code = null;
+    for (const max of [0, 2400, 1600, 1000]) {   // 0 — как есть; дальше уменьшаем, иногда так читается лучше
+      let f = file;
+      if (max) { const k = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); f = await new Promise(ok => c.toBlob(b => ok(new File([b], 'b.jpg', { type: 'image/jpeg' })), 'image/jpeg', 0.92)); }
+      try { code = await q.scanFile(f, false); if (code) break; } catch (_) {}
+    }
+    try { q.clear(); } catch (_) {}
+    if (!code) { openEditor('Не получилось прочитать штрихкод с фото. Снимай ближе и ровно, без бликов, или введи цифры вручную на главном экране.', true); return; }
+    lookupBarcode(code);
+  } catch (e) { openEditor('Не получилось прочитать штрихкод: ' + (e.message || e), true); }
+}
 async function stopScanner() {
   if (scanner) { try { await scanner.stop(); scanner.clear(); } catch (e) {} scanner = null; }
 }
+/* один и тот же товар бывает записан 12 цифрами (UPC) или 13 (с нулём впереди): пробуем обе формы */
+function barcodeForms(c) { const f = [c]; if (c.length === 12) f.push('0' + c); if (c.length === 13 && c[0] === '0') f.push(c.slice(1)); return f; }
 async function lookupBarcode(code) {
   code = String(code).replace(/\D/g, '');
   if (!code) return;
+  const forms = barcodeForms(code);
   cur = { barcode: code, name: '', text: '' };
-  show('editor'); $('edMsg').className = 'msg'; $('edMsg').textContent = '🔎 Ищу ' + code + ' в Open Beauty Facts…';
-  $('edName').value = ''; $('edText').value = '';
+  show('editor'); $('edMsg').className = 'msg'; $('edName').value = ''; $('edText').value = '';
+  // 1) сначала твоя история: этот штрихкод уже сканировался или был сфотографирован (работает и без интернета)
+  const mine = getHist().find(r => r.barcode && forms.includes(String(r.barcode)) && r.text && r.text.trim());
+  if (mine) { cur = { id: mine.id, name: mine.name, barcode: mine.barcode, text: mine.text }; showResult(true); return; }
+  // 2) потом база Open Beauty Facts
+  $('edMsg').textContent = '🔎 Ищу ' + code + ' в Open Beauty Facts…';
   try {
-    const r = await fetch(OBF + code + '.json?fields=product_name,brands,ingredients_text,ingredients_text_en');
-    const j = await r.json();
-    const p = j && j.status === 1 ? j.product : null;
-    if (!p) { openEditor('Продукта ' + code + ' нет в базе. Сфоткай состав на баночке или вставь текст.', true); return; }
+    let p = null;
+    for (const f of forms) {
+      const r = await fetch(OBF + f + '.json?fields=product_name,brands,ingredients_text,ingredients_text_en');
+      const j = await r.json();
+      if (j && j.status === 1) { p = j.product; break; }
+    }
+    if (!p) { openEditor('Продукта ' + code + ' нет в базе. Сфоткай состав или вставь текст: в следующий раз я узнаю эту баночку по штрихкоду сама.', true); return; }
     cur.name = [p.brands, p.product_name].filter(Boolean).join(' — ');
     cur.text = p.ingredients_text_en || p.ingredients_text || '';
-    if (!cur.text.trim()) { openEditor('Продукт найден, но состава в базе нет. Сфоткай состав 📸', true); return; }
+    if (!cur.text.trim()) { openEditor('Продукт найден, но состава в базе нет. Сфоткай состав 📸 (штрихкод я запомню).', true); return; }
     showResult(true);
   } catch (e) {
     openEditor((navigator.onLine ? 'Не получилось связаться с базой (' + (e.message || e) + ').' : 'Нет интернета, поэтому базу продуктов не открыть.') + ' Можно сфоткать состав или вставить текст.', true);
@@ -1038,6 +1088,11 @@ $('btnOffline').onclick = warmOffline;
 renderOffline();
 $('mascotTop').replaceWith(Object.assign(mascot('happy', 'pink'), { id: 'mascotTop' }));
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+$('bcCamB').onclick = () => { $('bcCam').value = ''; $('bcCam').click(); };
+$('bcGalB').onclick = () => { $('bcGal').value = ''; $('bcGal').click(); };
+$('bcCam').onchange = (e) => decodeBarcodeFile(e.target.files[0]);
+$('bcGal').onchange = (e) => decodeBarcodeFile(e.target.files[0]);
+$('reader').onclick = () => { if (scanner) scanner.applyVideoConstraints({ advanced: [{ focusMode: 'continuous' }] }).catch(() => {}); };
 $('btnScan').onclick = startScanner;
 $('btnScanStop').onclick = goHome;
 $('btnCode').onclick = () => lookupBarcode($('codeIn').value);
