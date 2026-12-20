@@ -123,6 +123,7 @@ button:not(.sec):not(.x):not(.on)::after{content:"";position:absolute;inset:0;ba
   <div class="tabs" id="tabs" style="margin-top:14px"></div>
   <div id="shelfBox" class="card hidden"></div>
   <div id="histList" style="margin-top:8px"></div>
+  <div class="card" id="offBox"><b>📥 Офлайн-режим</b><div class="mini" id="offMsg" style="margin-top:6px"></div><button class="sec" id="btnOffline" style="margin-top:8px">Скачать для офлайна</button></div>
   <p class="note">Оценка справочная и не заменяет совет врача. Продукты — Open Beauty Facts. Таблица рисков — ingredients.json.</p>
 </section>
 
@@ -585,7 +586,7 @@ function loadScript(src) {
 async function startScanner() {
   try {
     show('scanner');
-    if (!window.Html5Qrcode) await loadScript('https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js');
+    if (!window.Html5Qrcode) await loadScript('lib/html5-qrcode.min.js');
     const F = Html5QrcodeSupportedFormats;
     scanner = new Html5Qrcode('reader', { formatsToSupport: [F.EAN_13, F.EAN_8, F.UPC_A, F.UPC_E], verbose: false });
     await scanner.start({ facingMode: 'environment' }, { fps: 10, qrbox: { width: 260, height: 140 } },
@@ -614,7 +615,7 @@ async function lookupBarcode(code) {
     if (!cur.text.trim()) { openEditor('Продукт найден, но состава в базе нет. Сфоткай состав 📸', true); return; }
     showResult();
   } catch (e) {
-    openEditor('Не получилось связаться с базой (' + (e.message || e) + '). Можно сфоткать состав или вставить текст.', true);
+    openEditor((navigator.onLine ? 'Не получилось связаться с базой (' + (e.message || e) + ').' : 'Нет интернета, поэтому базу продуктов не открыть.') + ' Можно сфоткать состав или вставить текст.', true);
   }
 }
 
@@ -691,6 +692,31 @@ function cutComposition(t) {
   if (e > 20) r = r.slice(0, e);
   return r.trim().length >= 15 ? r.trim() : t;
 }
+/* Tesseract целиком со своего сайта (папка lib), чтобы работало без интернета */
+function makeWorker() {
+  const base = new URL('lib/', location.href).href;
+  return Tesseract.createWorker('eng', 1, { workerPath: base + 'worker.min.js', corePath: base, langPath: base, workerBlobURL: false });
+}
+/* «Скачать для офлайна»: один раз прогоняем распознавание на пустой картинке, чтобы всё нужное легло в память телефона */
+const OFFKEY = 'cosmetic_offline_v1';
+async function warmOffline() {
+  const b = $('btnOffline'), st = $('offMsg'); b.disabled = true;
+  try {
+    st.textContent = '⏳ Скачиваю (около 20 МБ)…';
+    if (!window.Tesseract) await loadScript('lib/tesseract.min.js');
+    if (!window.Html5Qrcode) await loadScript('lib/html5-qrcode.min.js');
+    const w = await makeWorker();
+    const c = document.createElement('canvas'); c.width = 200; c.height = 60; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 200, 60); x.fillStyle = '#000'; x.font = '28px sans-serif'; x.fillText('Aqua', 10, 40);
+    await w.recognize(c); await w.terminate();
+    localStorage.setItem(OFFKEY, '1'); renderOffline();
+  } catch (e) { st.textContent = 'Не получилось: ' + (e.message || e) + '. Проверь интернет и попробуй ещё раз.'; b.disabled = false; }
+}
+function renderOffline() {
+  const box = $('offBox'); if (!box) return;
+  const ready = localStorage.getItem(OFFKEY) === '1' && 'serviceWorker' in navigator;
+  $('offMsg').textContent = ready ? '✅ Офлайн включён: сканер, фото и разбор работают без интернета. Поиск по штрихкоду в базе всё равно требует сеть.' : 'Чтобы сайт работал без интернета (например, в магазине), скачай всё нужное один раз. Лучше по Wi-Fi: около 20 МБ.';
+  $('btnOffline').classList.toggle('hidden', ready); $('btnOffline').disabled = false;
+}
 async function ocr(file) {
   if (!cur) cur = { name: '', text: '' };
   show('editor'); $('edName').value = cur.name || ''; $('edText').value = cur.text || '';
@@ -698,8 +724,8 @@ async function ocr(file) {
   let worker;
   try {
     const img = await loadImg(file);
-    if (!window.Tesseract) { msg.textContent = '⏳ Загружаю распознавание (в первый раз пара МБ)…'; await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js'); }
-    worker = await Tesseract.createWorker('eng');
+    if (!window.Tesseract) { msg.textContent = '⏳ Загружаю распознавание (в первый раз пара МБ)…'; await loadScript('lib/tesseract.min.js'); }
+    worker = await makeWorker();
     const region = findTextRegion(img);
     const tries = region ? [region, null] : [null];
     let bestText = '', bestSc = -1;
@@ -735,6 +761,9 @@ async function ocr(file) {
 }
 
 /* ---------- кнопки ---------- */
+$('btnOffline').onclick = warmOffline;
+renderOffline();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 $('btnScan').onclick = startScanner;
 $('btnScanStop').onclick = goHome;
 $('btnCode').onclick = () => lookupBarcode($('codeIn').value);
