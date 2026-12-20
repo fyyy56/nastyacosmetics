@@ -113,7 +113,7 @@ button:not(.sec):not(.x):not(.on)::after{content:"";position:absolute;inset:0;ba
 <!-- ГЛАВНЫЙ ЭКРАН -->
 <section id="home">
   <button id="btnScan">📷 Сканировать штрихкод</button>
-  <button class="sec" id="btnPhoto">📸 Сфоткать состав</button>
+  <div class="row" style="gap:8px"><button class="sec" id="btnPhoto" style="flex:2">📸 Сфоткать состав</button><button class="sec" id="btnGal" style="flex:1" aria-label="Выбрать фото из галереи">🖼 Галерея</button></div>
   <button class="sec" id="btnText">✍️ Вставить состав текстом</button>
   <div class="row" style="margin-top:8px">
     <input id="codeIn" inputmode="numeric" placeholder="или штрихкод цифрами">
@@ -136,7 +136,7 @@ button:not(.sec):not(.x):not(.on)::after{content:"";position:absolute;inset:0;ba
   <div id="edMsg" class="msg"></div>
   <input id="edName" placeholder="Название (необязательно)">
   <textarea id="edText" placeholder="Состав: Aqua, Glycerin, ..." style="margin-top:8px"></textarea>
-  <button class="sec" id="btnPhoto2">📸 Сфоткать состав</button>
+  <div class="row" style="gap:8px"><button class="sec" id="btnPhoto2" style="flex:2">📸 Сфоткать состав</button><button class="sec" id="btnGal2" style="flex:1" aria-label="Выбрать фото из галереи">🖼 Галерея</button></div>
   <button id="btnAnalyze">✨ Разобрать</button>
   <button class="sec" id="btnEdBack">Назад</button>
 </section>
@@ -182,6 +182,7 @@ button:not(.sec):not(.x):not(.on)::after{content:"";position:absolute;inset:0;ba
 </section>
 
 <input type="file" id="file" accept="image/*" capture="environment" class="hidden">
+<input type="file" id="fileGal" accept="image/*" class="hidden">
 </main>
 
 <script>
@@ -772,6 +773,10 @@ const pick = () => { $('file').value = ''; $('file').click(); };
 $('btnPhoto').onclick = () => { cur = { name: '', text: '' }; pick(); };
 $('btnPhoto2').onclick = () => { cur.name = $('edName').value; pick(); };
 $('file').onchange = (e) => { const f = e.target.files[0]; if (f) ocr(f); };
+const pickGal = () => { $('fileGal').value = ''; $('fileGal').click(); };
+$('btnGal').onclick = () => { cur = { name: '', text: '' }; pickGal(); };
+$('btnGal2').onclick = () => { cur.name = $('edName').value; pickGal(); };
+$('fileGal').onchange = (e) => { const f = e.target.files[0]; if (f) ocr(f); };
 $('btnAnalyze').onclick = () => { cur.name = $('edName').value.trim(); cur.text = $('edText').value; showResult(); };
 $('btnEdBack').onclick = goHome;
 $('btnEdit').onclick = () => openEditor('Поправь текст и нажми «Разобрать».');
