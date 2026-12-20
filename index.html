@@ -1253,8 +1253,8 @@ $('btnAI').onclick = openAI;
 $('aiBack').onclick = goHome;
 $('aiDel').onclick = () => { gset({ key: '', model: '' }); const m = $('aiMsg'); m.className = 'msg'; m.textContent = 'Ключ убран с телефона. Всё работает без Gemini.'; $('aiKey').value = ''; $('aiKey').placeholder = 'Ключ (начинается с AIza…)'; renderAIState(); };
 $('aiSave').onclick = async () => {
-  const v = $('aiKey').value.trim(), m = $('aiMsg'), b = $('aiSave');
-  if (v) { if (!/^[A-Za-z0-9_\-]{20,}$/.test(v)) { m.className = 'msg err'; m.textContent = 'Ключ выглядит странно: он должен быть одной строкой без пробелов.'; return; } gset({ key: v, model: '' }); }
+  const v = $('aiKey').value.replace(/[\s\u200b-\u200d\u2060\ufeff"'`]/g, ''), m = $('aiMsg'), b = $('aiSave');
+  if (v) { if (!/^[\x21-\x7e]{20,}$/.test(v)) { m.className = 'msg err'; m.textContent = 'Не похоже на ключ (получилось ' + v.length + ' символов). Он должен быть длинной строкой из латинских букв и цифр. Скопируй ещё раз целиком.'; return; } gset({ key: v, model: '' }); }
   if (!gget().key) { m.className = 'msg err'; m.textContent = 'Сначала вставь ключ.'; return; }
   b.disabled = true; m.className = 'msg'; m.textContent = '⏳ Проверяю ключ…';
   try { const r = await gCheck(); m.className = 'msg'; m.textContent = '✅ Готово, Gemini подключён' + (r.switched ? ' (модель: ' + r.model + ')' : '') + '. Теперь фото состава читается через него, когда есть интернет.'; $('aiKey').value = ''; }
