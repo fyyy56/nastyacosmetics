@@ -894,14 +894,17 @@ async function warmOffline() {
     const w = await makeWorker();
     const c = document.createElement('canvas'); c.width = 200; c.height = 60; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 200, 60); x.fillStyle = '#000'; x.font = '28px sans-serif'; x.fillText('Aqua', 10, 40);
     await w.recognize(c); await w.terminate();
-    localStorage.setItem(OFFKEY, '1'); renderOffline();
+    localStorage.setItem(OFFKEY, '1'); renderOffline(true);
   } catch (e) { st.textContent = 'Не получилось: ' + (e.message || e) + '. Проверь интернет и попробуй ещё раз.'; b.disabled = false; }
 }
-function renderOffline() {
+function renderOffline(justNow) {
   const box = $('offBox'); if (!box) return;
   const ready = localStorage.getItem(OFFKEY) === '1' && 'serviceWorker' in navigator;
-  $('offMsg').textContent = ready ? '✅ Офлайн включён: сканер, фото и разбор работают без интернета. Поиск по штрихкоду в базе всё равно требует сеть.' : 'Чтобы сайт работал без интернета (например, в магазине), скачай всё нужное один раз. Лучше по Wi-Fi: около 20 МБ.';
+  if (ready && !justNow) { box.classList.add('hidden'); return; }   // уже скачано: карточку не показываем
+  box.classList.remove('hidden');
+  $('offMsg').textContent = ready ? '✅ Готово! Теперь всё работает без интернета (кроме поиска по штрихкоду в базе).' : 'Чтобы сайт работал без интернета (например, в магазине), скачай всё нужное один раз. Лучше по Wi-Fi: около 20 МБ.';
   $('btnOffline').classList.toggle('hidden', ready); $('btnOffline').disabled = false;
+  if (ready) setTimeout(() => { box.style.transition = 'opacity .5s'; box.style.opacity = '0'; setTimeout(() => box.classList.add('hidden'), 520); }, 3000);
 }
 async function ocr(file) {
   if (!cur) cur = { name: '', text: '' };
