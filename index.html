@@ -68,7 +68,41 @@ textarea{min-height:180px}
 .note{font-size:12px;color:var(--soft);margin-top:20px;text-align:center}
 .fall{position:fixed;top:-30px;font-size:22px;pointer-events:none;z-index:99;animation:fall linear forwards}
 @keyframes fall{to{transform:translate(var(--dx),110vh) rotate(360deg);opacity:.6}}
-@media (prefers-reduced-motion:reduce){section,.det{animation:none}.fall{display:none}}
+
+/* складывающиеся блоки + анимации */
+.fold{overflow:hidden;max-height:0;opacity:0;transition:max-height .5s cubic-bezier(.2,.8,.2,1),opacity .35s ease}
+.fold.open{opacity:1}
+.lab{background:var(--card);border-radius:22px;margin:12px 0;box-shadow:0 4px 18px rgba(183,156,255,.18);overflow:hidden}
+.labhead{display:flex;align-items:center;gap:10px;padding:14px;cursor:pointer;font-weight:700;-webkit-user-select:none;user-select:none}
+.labhead .ttl{flex:1}.labhead small{display:block;font-weight:500;color:var(--soft);font-size:12px}
+.chev{transition:transform .4s cubic-bezier(.2,.8,.2,1);display:inline-block;font-size:18px}
+.open>.labhead .chev,.ing.open>div:first-child .chev{transform:rotate(180deg)}
+.labbody{padding:0 10px 8px}
+.lab .ing{opacity:0;transform:translateY(8px)}
+.lab.open .ing{animation:rise .4s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*35ms)}
+@keyframes rise{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}
+.ing>div:first-child{cursor:pointer;-webkit-user-select:none;user-select:none}
+.ing .chev{font-size:14px;color:var(--soft)}
+.det.fold{padding:0}.det .inner{padding:0 14px 12px 38px}
+.verdict{font-size:15px;line-height:1.45;margin:8px 0 4px}
+.verdict .fit{margin-top:6px;font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 2px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:#fff;border:2px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13px;max-width:100%;
+  cursor:pointer;animation:chipin .5s cubic-bezier(.3,1.5,.5,1) both;animation-delay:calc(var(--i)*120ms + 250ms);transition:transform .15s}
+.chip:active{transform:scale(.93)}
+.chip span.n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:190px}
+.chip b{color:#c0394f;white-space:nowrap}
+@keyframes chipin{from{opacity:0;transform:scale(.4) translateY(10px)}to{opacity:1;transform:none}}
+.score .num{animation:pulse 2.8s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 6px rgba(255,255,255,.7),0 6px 16px rgba(0,0,0,.08)}50%{box-shadow:0 0 0 11px rgba(255,255,255,.35),0 8px 22px rgba(0,0,0,.1)}}
+h1{animation:float 3.5s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.card,.hist{animation:pop .4s ease both}
+.hist{transition:transform .15s}.hist:active{transform:scale(.97)}
+button{position:relative;overflow:hidden}
+button:not(.sec):not(.x):not(.on)::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.4) 50%,transparent 70%);transform:translateX(-120%);animation:shine 4.5s ease-in-out infinite}
+@keyframes shine{0%,70%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.fall{display:none}.lab .ing{opacity:1;transform:none}.chip{opacity:1}}
 </style>
 </head>
 <body>
@@ -116,7 +150,10 @@ textarea{min-height:180px}
     <button class="sec small" id="tgWish">🛒</button>
     <button class="sec small" id="tgShelf">🏠</button>
   </div>
-  <div id="resList" style="margin-top:8px"></div>
+  <div class="lab" id="lab">
+    <div class="labhead" id="labHead"><span style="font-size:22px">🧪</span><span class="ttl">Лаборатория состава<small id="labSub"></small></span><span class="chev">⌄</span></div>
+    <div class="fold" id="labFold"><div class="labbody" id="resList"></div></div>
+  </div>
   <button class="sec" id="btnCompare">⚖️ Сравнить с другим продуктом</button>
   <button class="sec" id="btnEdit">Поправить текст состава</button>
   <button class="sec" id="btnResBack">🏡 На главную</button>
@@ -286,6 +323,45 @@ function analyze(text) {
 const colorOf = (s) => s >= CONFIG.green ? 'green' : s >= CONFIG.yellow ? 'yellow' : 'red';
 const captionOf = (s) => s >= 90 ? 'ура, чистенький состав ✨' : s >= CONFIG.green ? 'хороший состав 🌿' : s >= CONFIG.yellow ? 'так себе, есть к чему присмотреться 🤔' : 'лучше поискать другой 🙅‍♀️';
 
+
+/* ---------- складывающиеся блоки с анимацией ---------- */
+function setFold(box, fold, open) {
+  box.classList.toggle('open', open); fold.classList.toggle('open', open);
+  if (open) {
+    fold.style.maxHeight = fold.scrollHeight + 'px';
+    const done = () => { if (fold.classList.contains('open')) fold.style.maxHeight = 'none'; fold.removeEventListener('transitionend', done); };
+    fold.addEventListener('transitionend', done);
+    setTimeout(done, 700);
+  } else {
+    fold.style.maxHeight = fold.scrollHeight + 'px'; fold.offsetHeight; /* перерисовка, чтобы анимация началась с текущей высоты */
+    fold.style.maxHeight = '0px';
+  }
+}
+const isOpen = (box) => box.classList.contains('open');
+
+/* ---------- краткий вывод (без ИИ: собирается из таблицы по правилам) ---------- */
+function buildVerdict(items, score, capped) {
+  const n = items.length, c = { high: 0, moderate: 0, low: 0, unknown: 0 }; items.forEach(x => c[x.risk]++);
+  const head = score >= 90 ? 'Состав чистый: придраться почти не к чему.'
+    : score >= CONFIG.green ? 'В целом хороший состав, есть пара моментов.'
+    : score >= CONFIG.yellow ? 'Средний состав: есть ингредиенты, на которые стоит обратить внимание.'
+    : 'Много спорных ингредиентов: для ежедневного ухода лучше поискать другой.';
+  const has = (k) => items.some(x => x.tags.includes(k));
+  const lab = (k) => FLAGS.find(f => f.key === k).label.replace(/^\S+\s/, '').replace(/^(\S+)/, (w) => /[A-Z]{2}|\(/.test(w) ? w : w.toLowerCase());
+  const present = FLAGS.filter(f => has(f.key)).map(f => f.key);
+  const clean = ['fragrance', 'paraben', 'sulfate', 'alcohol', 'silicone', 'essoil', 'phenoxy'].filter(k => !has(k));
+  const parts = [];
+  if (n >= 4 && c.unknown / n <= 0.4) {
+    if (clean.length >= 3) parts.push('✅ Подойдёт, если хочешь без: ' + clean.slice(0, 4).map(lab).join(', ') + '. Их тут не нашла.');
+    else if (clean.length) parts.push('✅ Нет: ' + clean.map(lab).join(', ') + '.');
+  }
+  const warn = present.filter(k => ['fragrance', 'essoil', 'isothiaz', 'formaldehyde', 'sulfate', 'alcohol'].includes(k));
+  if (warn.length) parts.push('⚠️ Осторожнее при чувствительной коже или аллергиях: есть ' + warn.map(lab).join(', ') + '.');
+  if (capped) parts.push('🔴 Есть ингредиент с высоким риском, поэтому балл не выше ' + CONFIG.maxIfAnyHigh + '.');
+  if (c.unknown / n > 0.3) parts.push(`❔ ${c.unknown} из ${n} ингредиентов не знаю, так что вывод примерный.`);
+  return { head, parts };
+}
+
 /* ---------- история ---------- */
 const HKEY = 'cosmetic_scans_v1';
 const getHist = () => { try { return JSON.parse(localStorage.getItem(HKEY)) || []; } catch { return []; } };
@@ -408,36 +484,50 @@ async function showResult() {
     b.append(el('div', 'mini', [...new Set(flagged.flatMap(x => x.flags))].join(' · ')));
     fb.append(b);
   }
-  // почему такой балл
+  // почему такой балл: краткий вывод + главные ингредиенты
   const why = $('resWhy'); why.textContent = '';
   why.append(el('b', null, '🔍 Почему такой балл'));
-  const top = items.filter(x => x.penalty >= 0.5).sort((a, b) => b.penalty - a.penalty).slice(0, 3);
-  if (!top.length) why.append(el('div', 'mini', 'Снижать нечего — всё чисто 🎉'));
-  else {
-    const ul = el('ul', 'why'); ul.style.margin = '6px 0 0'; ul.style.paddingLeft = '20px';
-    for (const x of top) ul.append(el('li', null, `${x.name}: −${x.penalty.toFixed(1)} (${LEVEL_RU[x.risk]}, место №${x.i + 1})`));
-    why.append(ul);
-  }
-  if (capped) why.append(el('div', 'mini', `Из-за ингредиента с высоким риском балл не выше ${CONFIG.maxIfAnyHigh}.`));
+  const V = buildVerdict(items, score, capped);
+  const vd = el('div', 'verdict'); vd.append(el('div', null, V.head));
+  for (const p of V.parts) vd.append(el('div', 'fit', p));
+  why.append(vd);
+  const top = items.filter(x => x.penalty >= 0.5).sort((a, b) => b.penalty - a.penalty).slice(0, 4);
+  const chips = el('div', 'chips');
+  if (top.length) { why.append(el('div', 'mini', 'Сильнее всего снизили балл (тап — откроет подробности):')); }
+  else why.append(el('div', 'mini', 'Снижать нечего — всё чисто 🎉'));
+  why.append(chips);
 
-  // список ингредиентов
+  // список ингредиентов — спрятан во вкладке «Лаборатория состава»
   const list = $('resList'); list.textContent = '';
-  for (const x of items) {
+  const lab = $('lab'), labFold = $('labFold');
+  setFold(lab, labFold, false); labFold.style.maxHeight = '0px';
+  $('labSub').textContent = `${items.length} ингредиентов · тапни, чтобы открыть`;
+  const openers = new Map();
+  items.forEach((x, idx) => {
     const box = el('div', 'ing'), head = el('div');
-    head.append(el('span', 'dot ' + x.risk), el('span', 'nm', x.name + (x.flags.length ? ' 🚩' : '')), el('span', 'lv', LEVEL_RU[x.risk]));
-    const det = el('div', 'det hidden');
-    const add = (lab, txt) => { const p = el('p'); p.append(el('b', null, lab + ' '), txt); det.append(p); };
+    box.style.setProperty('--i', Math.min(idx, 14));
+    head.append(el('span', 'dot ' + x.risk), el('span', 'nm', x.name + (x.flags.length ? ' 🚩' : '')), el('span', 'lv', LEVEL_RU[x.risk]), el('span', 'chev', '⌄'));
+    const det = el('div', 'det fold'), inner = el('div', 'inner'); det.append(inner);
+    const add = (lab, txt) => { const p = el('p'); p.append(el('b', null, lab + ' '), txt); inner.append(p); };
     if (x.what) { add('Что это:', x.what); add('На что влияет:', x.effect); }
     add('Оценка:', x.reason);
     if (x.flags.length) add('🚩 Твой флаг:', x.flags.join(', '));
-    det.append(el('small', null, 'Источник: ' + x.source));
-    if (x.inci && x.inci.toLowerCase() !== x.name.toLowerCase()) det.append(el('small', null, (x.fuzzy ? 'Похоже на: ' : 'В таблице: ') + x.inci));
-    head.onclick = () => det.classList.toggle('hidden');
+    inner.append(el('small', null, 'Источник: ' + x.source));
+    if (x.inci && x.inci.toLowerCase() !== x.name.toLowerCase()) inner.append(el('small', null, (x.fuzzy ? 'Похоже на: ' : 'В таблице: ') + x.inci));
+    head.onclick = () => setFold(box, det, !isOpen(box));
+    openers.set(x, () => { if (!isOpen(box)) setFold(box, det, true); box.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
     box.append(head, det); list.append(box);
-  }
+  });
+  top.forEach((x, i) => {
+    const ch = el('div', 'chip'); ch.style.setProperty('--i', i);
+    ch.append(el('span', 'dot ' + x.risk), el('span', 'n', x.name.length > 28 ? x.name.slice(0, 26) + '…' : x.name), el('b', null, '−' + x.penalty.toFixed(1)));
+    ch.onclick = () => { if (!isOpen(lab)) { setFold(lab, labFold, true); setTimeout(() => openers.get(x)(), 450); } else openers.get(x)(); };
+    chips.append(ch);
+  });
   setToggles();
   show('result');
 }
+$('labHead').onclick = () => setFold($('lab'), $('labFold'), !isOpen($('lab')));
 for (const [btn, f] of [['tgFav', 'fav'], ['tgWish', 'wish'], ['tgShelf', 'shelf']])
   $(btn).onclick = () => { updRec(cur.id, r => { r[f] = !r[f]; }); setToggles(); };
 
