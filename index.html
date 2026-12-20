@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Сканер состава</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Состав">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#fff0f6">
+<meta name="robots" content="noindex,nofollow">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.json">
+<style>
+:root{--pink:#ff9ec7;--lilac:#b79cff;--ink:#4a3f5c;--soft:#8c82a0;--card:#fff;--line:#f3dff0;
+  --green:#5fd39a;--yellow:#ffd36b;--red:#ff8a8a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font:16px/1.45 ui-rounded,"SF Pro Rounded","Nunito","Varela Round",system-ui,-apple-system,sans-serif;color:var(--ink);
+  background:linear-gradient(180deg,#fff0f6 0%,#f4efff 60%,#eefaff 100%) fixed;min-height:100vh;
+  padding:env(safe-area-inset-top) 0 calc(env(safe-area-inset-bottom) + 24px)}
+main{max-width:520px;margin:0 auto;padding:16px}
+h1{font-size:26px;margin:10px 0 2px;text-align:center}
+.sub{text-align:center;color:var(--soft);margin:0 0 16px;font-size:14px}
+h2{font-size:17px;margin:22px 0 8px}
+section{animation:pop .35s ease}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+button{font:inherit;font-weight:600;border:0;border-radius:18px;padding:14px 16px;color:#fff;width:100%;margin:6px 0;
+  background:linear-gradient(135deg,var(--pink),var(--lilac));box-shadow:0 6px 16px rgba(183,156,255,.35);transition:transform .12s}
+button:active{transform:scale(.96)}
+button.sec{background:#fff;color:var(--ink);box-shadow:0 2px 8px rgba(183,156,255,.2);border:2px solid var(--line)}
+button.small{width:auto;padding:10px 14px;margin:0;font-size:14px}
+button.on{background:linear-gradient(135deg,#ffd1e6,#e4d8ff);color:var(--ink);border:2px solid var(--pink)}
+input[type=text],input:not([type]),textarea{font:inherit;width:100%;border:2px solid var(--line);border-radius:16px;padding:12px;background:#fff;color:var(--ink)}
+textarea{min-height:180px}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}
+.row .small{padding:10px 4px;font-size:13px}
+.hidden{display:none!important}
+#reader{width:100%;border-radius:20px;overflow:hidden;background:#000}
+.msg{background:var(--card);border-radius:18px;padding:12px 14px;margin:8px 0;font-size:14px;box-shadow:0 2px 10px rgba(183,156,255,.15)}
+.msg.err{color:#c0394f}
+.card{background:var(--card);border-radius:22px;padding:14px;margin:12px 0;box-shadow:0 4px 18px rgba(183,156,255,.18)}
+.score{display:flex;align-items:center;gap:16px}
+.num{width:88px;height:88px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:800;color:#fff;flex:none;
+  box-shadow:0 0 0 6px rgba(255,255,255,.7),0 6px 16px rgba(0,0,0,.08)}
+.green{background:var(--green)}.yellow{background:var(--yellow);color:var(--ink)}.red{background:var(--red)}
+.cap{font-weight:700;font-size:17px}
+.mini{font-size:13px;color:var(--soft)}
+.ing{background:var(--card);border-radius:18px;margin:7px 0;overflow:hidden;box-shadow:0 2px 10px rgba(183,156,255,.12)}
+.ing>div:first-child{display:flex;align-items:center;gap:10px;padding:12px 14px}
+.dot{width:14px;height:14px;border-radius:50%;flex:none;background:#d9d3e6}
+.dot.low{background:var(--green)}.dot.moderate{background:var(--yellow)}.dot.high{background:var(--red)}
+.ing .nm{flex:1;word-break:break-word}.ing .lv{font-size:12px;color:var(--soft)}
+.det{padding:0 14px 12px 38px;font-size:14px;animation:pop .25s ease}
+.det p{margin:6px 0}.det b{color:var(--lilac)}.det small{color:var(--soft);display:block;margin-top:6px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.tabs button{width:auto;flex:none;padding:8px 12px;margin:0;font-size:14px}
+.hist{background:var(--card);border-radius:18px;margin:7px 0;display:flex;align-items:center;gap:10px;padding:10px 12px;box-shadow:0 2px 10px rgba(183,156,255,.12)}
+.hist .num{width:46px;height:46px;font-size:17px;box-shadow:none}
+.hist .t{flex:1;min-width:0}.hist .t b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hist .t span{font-size:12px;color:var(--soft)}
+.hist .x{background:none;box-shadow:none;color:#c0394f;width:auto;margin:0;padding:8px}
+.flagrow{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:16px;padding:12px 14px;margin:6px 0}
+.flagrow input{width:22px;height:22px;accent-color:#ff7fb5}
+.banner{background:#fff3f8;border:2px dashed var(--pink);border-radius:18px;padding:10px 14px;margin:10px 0;font-size:14px}
+.why li{margin:4px 0}
+.cmp{display:flex;gap:10px}.cmp>.card{flex:1;text-align:center;margin:8px 0}.cmp .num{margin:0 auto 6px;width:72px;height:72px;font-size:26px}
+.note{font-size:12px;color:var(--soft);margin-top:20px;text-align:center}
+.fall{position:fixed;top:-30px;font-size:22px;pointer-events:none;z-index:99;animation:fall linear forwards}
+@keyframes fall{to{transform:translate(var(--dx),110vh) rotate(360deg);opacity:.6}}
+@media (prefers-reduced-motion:reduce){section,.det{animation:none}.fall{display:none}}
+</style>
+</head>
+<body>
+<main>
+<h1>🧴 Сканер состава</h1>
+<p class="sub">узнай, что у баночки внутри 🌸</p>
+
+<!-- ГЛАВНЫЙ ЭКРАН -->
+<section id="home">
+  <button id="btnScan">📷 Сканировать штрихкод</button>
+  <button class="sec" id="btnPhoto">📸 Сфоткать состав</button>
+  <button class="sec" id="btnText">✍️ Вставить состав текстом</button>
+  <div class="row" style="margin-top:8px">
+    <input id="codeIn" inputmode="numeric" placeholder="или штрихкод цифрами">
+    <button class="small" id="btnCode" style="flex:none">Найти</button>
+  </div>
+  <button class="sec" id="btnFlags" style="margin-top:12px">🚩 Мои флаги: чего я избегаю</button>
+  <div class="tabs" id="tabs" style="margin-top:14px"></div>
+  <div id="shelfBox" class="card hidden"></div>
+  <div id="histList" style="margin-top:8px"></div>
+  <p class="note">Оценка справочная и не заменяет совет врача. Продукты — Open Beauty Facts. Таблица рисков — ingredients.json.</p>
+</section>
+
+<section id="scanner" class="hidden">
+  <div id="reader"></div>
+  <button class="sec" id="btnScanStop">Отмена</button>
+</section>
+
+<section id="editor" class="hidden">
+  <div id="edMsg" class="msg"></div>
+  <input id="edName" placeholder="Название (необязательно)">
+  <textarea id="edText" placeholder="Состав: Aqua, Glycerin, ..." style="margin-top:8px"></textarea>
+  <button class="sec" id="btnPhoto2">📸 Сфоткать состав</button>
+  <button id="btnAnalyze">✨ Разобрать</button>
+  <button class="sec" id="btnEdBack">Назад</button>
+</section>
+
+<section id="result" class="hidden">
+  <div id="resTitle" style="font-weight:700;font-size:18px"></div>
+  <div class="card score"><div class="num" id="resNum"></div><div><div class="cap" id="resCap"></div><div class="mini" id="resSum"></div></div></div>
+  <div id="resFlags"></div>
+  <div class="card" id="resWhy"></div>
+  <div class="row" style="gap:6px">
+    <button class="sec small" id="tgFav">💖</button>
+    <button class="sec small" id="tgWish">🛒</button>
+    <button class="sec small" id="tgShelf">🏠</button>
+  </div>
+  <div id="resList" style="margin-top:8px"></div>
+  <button class="sec" id="btnCompare">⚖️ Сравнить с другим продуктом</button>
+  <button class="sec" id="btnEdit">Поправить текст состава</button>
+  <button class="sec" id="btnResBack">🏡 На главную</button>
+</section>
+
+<section id="flags" class="hidden">
+  <h2>🚩 Чего я избегаю</h2>
+  <p class="mini">Отметь — и я подсвечу такие ингредиенты в любом продукте. На балл это по умолчанию не влияет.</p>
+  <div id="flagList"></div>
+  <h2>✏️ Свои слова</h2>
+  <input id="flagWords" placeholder="через запятую, например: linalool, urea">
+  <button id="btnFlagsSave" style="margin-top:12px">Сохранить 💾</button>
+  <button class="sec" id="btnFlagsBack">Назад</button>
+</section>
+
+<section id="pick" class="hidden">
+  <h2>⚖️ С кем сравнить?</h2>
+  <div id="pickList"></div>
+  <button class="sec" id="btnPickBack">Назад</button>
+</section>
+
+<section id="compare" class="hidden">
+  <div id="cmpBody"></div>
+  <button class="sec" id="btnCmpBack">Назад</button>
+</section>
+
+<input type="file" id="file" accept="image/*" capture="environment" class="hidden">
+</main>
+
+<script>
+/* ============================================================
+   НАСТРОЙКИ БАЛЛА — крути здесь
+   Балл = 100 − сумма штрафов. Штраф за ингредиент =
+   penalty[риск] × positionWeight(место в составе).
+   ============================================================ */
+const CONFIG = {
+  penalty: { high: 15, moderate: 5, low: 0, unknown: 0.5 },   // баллы за ингредиент (до учёта позиции)
+  positionWeight: (i) => Math.max(0.3, 1 - 0.05 * i),         // i = 0 для первого в составе
+  maxIfAnyHigh: 69,        // есть «высокий» — балл не выше этого (null = выключено)
+  flagPenalty: 0,          // доп. штраф за каждый ингредиент из «моих флагов» (0 = не влияют на балл)
+  green: 75, yellow: 50,   // границы цвета
+  confettiFrom: 85,        // с какого балла сыпать конфетти
+};
+
+const LEVEL_RU = { low: 'низкий', moderate: 'средний', high: 'высокий', unknown: 'неизвестно' };
+const FLAGS = [
+  { key: 'fragrance', label: '🌸 Отдушки и их аллергены' },
+  { key: 'essoil', label: '🌿 Эфирные масла' },
+  { key: 'alcohol', label: '🍸 Сушащий спирт' },
+  { key: 'paraben', label: '🧪 Парабены' },
+  { key: 'sulfate', label: '🫧 Сульфаты' },
+  { key: 'silicone', label: '💧 Силиконы' },
+  { key: 'formaldehyde', label: '⚗️ Выделяющие формальдегид' },
+  { key: 'mineral', label: '🛢 Минеральные масла и вазелин' },
+  { key: 'peg', label: '🔗 ПЭГи' },
+  { key: 'phenoxy', label: '🧴 Феноксиэтанол' },
+  { key: 'isothiaz', label: '⚠️ Изотиазолиноны (MI/MCI)' },
+];
+const $ = (id) => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const OBF = 'https://world.openbeautyfacts.org/api/v2/product/';
+
+/* ---------- таблица рисков ---------- */
+let INDEX = new Map(), KEYS = [], DBREADY = null;
+function norm(s) { return String(s).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(); }
+function loadDB() {
+  if (DBREADY) return DBREADY;
+  DBREADY = fetch('ingredients.json').then(r => r.json()).then(list => {
+    for (const e of list) for (const k of [e.inci, ...(e.synonyms || [])]) { const n = norm(k); if (n) INDEX.set(n, e); }
+    KEYS = [...INDEX.keys()];
+  });
+  return DBREADY;
+}
+function lev(a, b, max) {
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i]; let min = i;
+    for (let j = 1; j <= b.length; j++) {
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (cur[j] < min) min = cur[j];
+    }
+    if (min > max) return max + 1;
+    prev = cur;
+  }
+  return prev[b.length];
+}
+const ORDER = { unknown: 0, low: 1, moderate: 2, high: 3 };
+function lookup(raw) {
+  const outer = raw.replace(/\([^)]*\)/g, ' ').trim();
+  const inner = [...raw.matchAll(/\(([^)]*)\)/g)].map(m => m[1]);
+  for (const t of [raw, outer, ...inner]) { const e = INDEX.get(norm(t)); if (e) return { e }; }
+  if (raw.includes('/')) {
+    const parts = raw.split('/').map(p => INDEX.get(norm(p))).filter(Boolean);
+    if (parts.length) return { e: parts.sort((a, b) => ORDER[b.risk] - ORDER[a.risk])[0] };
+  }
+  const n = norm(outer || raw);   // опечатки распознавания: 1–2 ошибки
+  if (n.length >= 9) {
+    const max = n.length >= 14 ? 2 : 1; let best = null, bd = 99;
+    for (const k of KEYS) { const d = lev(n, k, max); if (d < bd) { bd = d; best = k; } }
+    if (best && bd <= max) return { e: INDEX.get(best), fuzzy: true };
+  }
+  return null;
+}
+
+/* ---------- разбор состава ---------- */
+function splitList(t) {
+  const out = []; let d = 0, cur = '';
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i];
+    if (c === '(' || c === '[') d++; else if (c === ')' || c === ']') d = Math.max(0, d - 1);
+    const digitComma = c === ',' && /\d/.test(t[i - 1] || '') && /\d/.test(t[i + 1] || '');
+    if (d === 0 && !digitComma && (c === ',' || c === ';' || c === '•' || c === '·' || c === '\n')) { out.push(cur); cur = ''; }
+    else cur += c;
+  }
+  out.push(cur);
+  return out;
+}
+function parseIngredients(text) {
+  let t = String(text).replace(/\r/g, '');
+  t = t.replace(/^[\s\S]{0,40}?(ingredients?|inci|composition|состав)\s*[:：]/i, '');
+  t = t.replace(/\+\s*\/\s*-|\[?\s*may contain\s*\]?|peut contenir/gi, ',');
+  if (t.includes(',') || t.includes(';')) t = t.replace(/-\n/g, '').replace(/\n/g, ' ');
+  return splitList(t)
+    .map(s => s.replace(/\d+([.,]\d+)?\s*%/g, '').replace(/[*†]/g, '').replace(/\s+/g, ' ').replace(/^[\s.\-–:]+|[\s.\-–:]+$/g, ''))
+    .filter(s => s.length > 1);
+}
+
+/* ---------- флаги ---------- */
+const FKEY = 'cosmetic_flags_v1';
+const getFlags = () => { try { return Object.assign({ on: [], words: [] }, JSON.parse(localStorage.getItem(FKEY))); } catch { return { on: [], words: [] }; } };
+function flagsOf(it) {
+  const f = getFlags(), out = [];
+  for (const F of FLAGS) if (f.on.includes(F.key) && it.tags.includes(F.key)) out.push(F.label);
+  for (const w of f.words) {
+    const nw = norm(w);
+    if (nw && (norm(it.name).includes(nw) || (it.inci && norm(it.inci).includes(nw)))) out.push('«' + w + '»');
+  }
+  return out;
+}
+
+/* ---------- балл ---------- */
+function analyze(text) {
+  const items = parseIngredients(text).map((name, i) => {
+    const m = lookup(name);
+    const risk = m ? m.e.risk : 'unknown';
+    const it = {
+      name, risk, i, fuzzy: m && m.fuzzy, tags: m ? (m.e.tags || []) : [],
+      inci: m ? m.e.inci : null,
+      what: m ? m.e.what : null, effect: m ? m.e.effect : null,
+      reason: m ? m.e.reason : 'Этого ингредиента нет в моей таблице, поэтому он не оценён.',
+      source: m ? m.e.source : '—',
+    };
+    it.flags = flagsOf(it);
+    it.penalty = ((CONFIG.penalty[risk] || 0) + (it.flags.length ? CONFIG.flagPenalty : 0)) * CONFIG.positionWeight(i);
+    return it;
+  });
+  let score = 100 - items.reduce((s, x) => s + x.penalty, 0), capped = false;
+  if (CONFIG.maxIfAnyHigh != null && items.some(x => x.risk === 'high') && score > CONFIG.maxIfAnyHigh) { score = CONFIG.maxIfAnyHigh; capped = true; }
+  score = Math.max(0, Math.min(100, Math.round(score)));
+  return { score, items, capped };
+}
+const colorOf = (s) => s >= CONFIG.green ? 'green' : s >= CONFIG.yellow ? 'yellow' : 'red';
+const captionOf = (s) => s >= 90 ? 'ура, чистенький состав ✨' : s >= CONFIG.green ? 'хороший состав 🌿' : s >= CONFIG.yellow ? 'так себе, есть к чему присмотреться 🤔' : 'лучше поискать другой 🙅‍♀️';
+
+/* ---------- история ---------- */
+const HKEY = 'cosmetic_scans_v1';
+const getHist = () => { try { return JSON.parse(localStorage.getItem(HKEY)) || []; } catch { return []; } };
+const setHist = (h) => localStorage.setItem(HKEY, JSON.stringify(h));
+const getRec = (id) => getHist().find(z => z.id === id);
+function updRec(id, fn) { const h = getHist(), r = h.find(z => z.id === id); if (r) { fn(r); setHist(h); } return r; }
+
+let tab = 'hist';
+const TABS = [['hist', '🕘 История'], ['fav', '💖 Любимое'], ['wish', '🛒 Куплю'], ['shelf', '🏠 Моя полка']];
+const TABFIELD = { fav: 'fav', wish: 'wish', shelf: 'shelf' };
+const EMPTY = { hist: 'Пока пусто. Отсканируй что-нибудь 🌸', fav: 'Нажми 💖 у продукта — он появится здесь.', wish: 'Нажми 🛒 у продукта, который хочешь купить.', shelf: 'Нажми 🏠 у того, чем уже пользуешься.' };
+
+async function shelfCheck() {
+  await loadDB();
+  const shelf = getHist().filter(r => r.shelf);
+  if (shelf.length < 2) return ['Добавь на полку хотя бы 2 средства — проверю, не повторяются ли активы 💡'];
+  const names = { retinoid: 'ретиноиды (витамин А)', acid: 'кислоты (AHA/BHA)', vitc: 'витамин C', niacinamide: 'ниацинамид' };
+  const found = {};
+  for (const r of shelf) {
+    const { items } = analyze(r.text);
+    for (const g in names) if (items.some(x => x.tags.includes('g:' + g))) (found[g] = found[g] || []).push(r.name || 'Без названия');
+  }
+  const out = [];
+  for (const g in found) if (found[g].length >= 2) out.push(`🔁 ${names[g]} есть сразу в ${found[g].length} средствах: ${found[g].join(', ')}. Можно не дублировать.`);
+  if (found.retinoid && found.acid) out.push('⚠️ На полке есть и ретиноиды, и кислоты: их часто советуют использовать в разные дни (лучше уточнить у дерматолога).');
+  if (!out.length) out.push('✅ Повторов активов не нашла — полка выглядит ок.');
+  return out;
+}
+async function renderHist() {
+  const lines = tab === 'shelf' ? await shelfCheck() : null;   // сначала считаем, потом рисуем (без гонок)
+  const tabs = $('tabs'); tabs.textContent = '';
+  for (const [k, label] of TABS) {
+    const b = el('button', 'sec' + (k === tab ? ' on' : ''), label);
+    b.onclick = () => { tab = k; renderHist(); };
+    tabs.append(b);
+  }
+  const box = $('histList'); box.textContent = '';
+  const f = TABFIELD[tab];
+  const h = getHist().filter(r => !f || r[f]);
+  const sb = $('shelfBox');
+  if (tab === 'shelf') {
+    sb.classList.remove('hidden'); sb.textContent = '';
+    sb.append(el('b', null, '🔎 Проверка полки'));
+    for (const line of lines) sb.append(el('div', 'mini', line));
+  } else sb.classList.add('hidden');
+  if (!h.length) { box.append(el('div', 'msg', EMPTY[tab])); return; }
+  for (const e of h) {
+    const row = el('div', 'hist');
+    const t = el('div', 't');
+    t.append(el('b', null, e.name || 'Без названия'),
+      el('span', null, new Date(e.date).toLocaleDateString('ru-RU') + (e.fav ? ' 💖' : '') + (e.wish ? ' 🛒' : '') + (e.shelf ? ' 🏠' : '')));
+    const x = el('button', 'x', '🗑'); x.setAttribute('aria-label', 'Удалить');
+    row.append(el('div', 'num ' + colorOf(e.score), e.score), t, x);
+    row.onclick = (ev) => { if (ev.target === x) return; cur = { id: e.id, name: e.name, barcode: e.barcode, text: e.text }; showResult(); };
+    x.onclick = () => { if (confirm('Удалить насовсем?')) { setHist(getHist().filter(z => z.id !== e.id)); renderHist(); } };
+    box.append(row);
+  }
+}
+
+/* ---------- экраны ---------- */
+let cur = null;   // {id, name, barcode, text}
+const SCREENS = ['home', 'scanner', 'editor', 'result', 'flags', 'pick', 'compare'];
+function show(id) { for (const s of SCREENS) $(s).classList.toggle('hidden', s !== id); window.scrollTo(0, 0); }
+function goHome() { stopScanner(); renderHist(); show('home'); }
+function openEditor(msg, isErr) {
+  $('edMsg').textContent = msg; $('edMsg').className = 'msg' + (isErr ? ' err' : '');
+  $('edName').value = cur.name || ''; $('edText').value = cur.text || '';
+  show('editor');
+}
+
+function confetti() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const em = ['🌸', '✨', '💖', '🌿', '⭐', '🫧'];
+  for (let i = 0; i < 40; i++) {
+    const s = el('span', 'fall', em[i % em.length]);
+    s.style.left = Math.random() * 100 + 'vw';
+    s.style.setProperty('--dx', (Math.random() * 120 - 60) + 'px');
+    s.style.animationDuration = (2 + Math.random() * 2) + 's';
+    s.style.animationDelay = Math.random() * .6 + 's';
+    document.body.append(s); setTimeout(() => s.remove(), 4800);
+  }
+}
+function countUp(node, to) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { node.textContent = to; return; }
+  const t0 = performance.now();
+  (function step(t) { const k = Math.min(1, (t - t0) / 700); node.textContent = Math.round(to * k); if (k < 1) requestAnimationFrame(step); })(t0);
+}
+
+function setToggles() {
+  const r = getRec(cur.id) || {};
+  const set = (id, on, a, b) => { const n = $(id); n.textContent = on ? b : a; n.classList.toggle('on', !!on); };
+  set('tgFav', r.fav, '🤍 В любимое', '💖 Любимое');
+  set('tgWish', r.wish, '🛒 Куплю', '🛒 В списке ✓');
+  set('tgShelf', r.shelf, '🏠 У меня', '🏠 На полке ✓');
+}
+async function showResult() {
+  await loadDB();
+  const { score, items, capped } = analyze(cur.text);
+  if (!items.length) { openEditor('Не нашла ни одного ингредиента — проверь текст 🔍', true); return; }
+  const h = getHist();
+  if (!cur.id) cur.id = String(Date.now());
+  const k = h.findIndex(z => z.id === cur.id);
+  const rec = Object.assign({}, k >= 0 ? h[k] : { date: Date.now() }, { id: cur.id, name: cur.name, barcode: cur.barcode, text: cur.text, score });
+  if (k >= 0) h[k] = rec; else h.unshift(rec);
+  setHist(h);
+
+  $('resTitle').textContent = cur.name || 'Без названия';
+  const num = $('resNum'); num.className = 'num ' + colorOf(score); countUp(num, score);
+  $('resCap').textContent = captionOf(score);
+  const c = { high: 0, moderate: 0, low: 0, unknown: 0 }; items.forEach(x => c[x.risk]++);
+  $('resSum').textContent = `🔴 ${c.high} · 🟡 ${c.moderate} · 🟢 ${c.low} · ⚪ ${c.unknown}`;
+  if (score >= CONFIG.confettiFrom) confetti();
+
+  // мои флаги
+  const fb = $('resFlags'); fb.textContent = '';
+  const flagged = items.filter(x => x.flags.length);
+  if (flagged.length) {
+    const b = el('div', 'banner');
+    b.append(el('b', null, `🚩 Из твоих флагов: ${flagged.length}`));
+    b.append(el('div', 'mini', [...new Set(flagged.flatMap(x => x.flags))].join(' · ')));
+    fb.append(b);
+  }
+  // почему такой балл
+  const why = $('resWhy'); why.textContent = '';
+  why.append(el('b', null, '🔍 Почему такой балл'));
+  const top = items.filter(x => x.penalty >= 0.5).sort((a, b) => b.penalty - a.penalty).slice(0, 3);
+  if (!top.length) why.append(el('div', 'mini', 'Снижать нечего — всё чисто 🎉'));
+  else {
+    const ul = el('ul', 'why'); ul.style.margin = '6px 0 0'; ul.style.paddingLeft = '20px';
+    for (const x of top) ul.append(el('li', null, `${x.name}: −${x.penalty.toFixed(1)} (${LEVEL_RU[x.risk]}, место №${x.i + 1})`));
+    why.append(ul);
+  }
+  if (capped) why.append(el('div', 'mini', `Из-за ингредиента с высоким риском балл не выше ${CONFIG.maxIfAnyHigh}.`));
+
+  // список ингредиентов
+  const list = $('resList'); list.textContent = '';
+  for (const x of items) {
+    const box = el('div', 'ing'), head = el('div');
+    head.append(el('span', 'dot ' + x.risk), el('span', 'nm', x.name + (x.flags.length ? ' 🚩' : '')), el('span', 'lv', LEVEL_RU[x.risk]));
+    const det = el('div', 'det hidden');
+    const add = (lab, txt) => { const p = el('p'); p.append(el('b', null, lab + ' '), txt); det.append(p); };
+    if (x.what) { add('Что это:', x.what); add('На что влияет:', x.effect); }
+    add('Оценка:', x.reason);
+    if (x.flags.length) add('🚩 Твой флаг:', x.flags.join(', '));
+    det.append(el('small', null, 'Источник: ' + x.source));
+    if (x.inci && x.inci.toLowerCase() !== x.name.toLowerCase()) det.append(el('small', null, (x.fuzzy ? 'Похоже на: ' : 'В таблице: ') + x.inci));
+    head.onclick = () => det.classList.toggle('hidden');
+    box.append(head, det); list.append(box);
+  }
+  setToggles();
+  show('result');
+}
+for (const [btn, f] of [['tgFav', 'fav'], ['tgWish', 'wish'], ['tgShelf', 'shelf']])
+  $(btn).onclick = () => { updRec(cur.id, r => { r[f] = !r[f]; }); setToggles(); };
+
+/* ---------- сравнение ---------- */
+function openPick() {
+  const box = $('pickList'); box.textContent = '';
+  const h = getHist().filter(r => r.id !== cur.id);
+  if (!h.length) box.append(el('div', 'msg', 'Нужен ещё хотя бы один отсканированный продукт 🌸'));
+  for (const e of h) {
+    const row = el('div', 'hist'), t = el('div', 't');
+    t.append(el('b', null, e.name || 'Без названия'), el('span', null, new Date(e.date).toLocaleDateString('ru-RU')));
+    row.append(el('div', 'num ' + colorOf(e.score), e.score), t);
+    row.onclick = () => openCompare(getRec(cur.id), e);
+    box.append(row);
+  }
+  show('pick');
+}
+function openCompare(a, b) {
+  const A = analyze(a.text), B = analyze(b.text);
+  const body = $('cmpBody'); body.textContent = '';
+  body.append(el('h2', null, '⚖️ Сравнение'));
+  const cmp = el('div', 'cmp');
+  for (const [r, R] of [[a, A], [b, B]]) {
+    const card = el('div', 'card');
+    card.append(el('div', 'num ' + colorOf(R.score), R.score), el('b', null, r.name || 'Без названия'));
+    cmp.append(card);
+  }
+  body.append(cmp);
+  const diff = A.score - B.score;
+  const win = el('div', 'card');
+  win.append(el('b', null, diff === 0 ? '🤝 Одинаково' : `🏆 Лучше: ${(diff > 0 ? a : b).name || 'Без названия'} (на ${Math.abs(diff)} б.)`));
+  body.append(win);
+  const bad = (R) => R.items.filter(x => x.risk === 'moderate' || x.risk === 'high');
+  for (const [r, R] of [[a, A], [b, B]]) {
+    const card = el('div', 'card');
+    card.append(el('b', null, '👇 ' + (r.name || 'Без названия')));
+    const bl = bad(R), fl = R.items.filter(x => x.flags.length).length;
+    if (fl) card.append(el('div', 'mini', `🚩 Из твоих флагов: ${fl}`));
+    if (!bl.length) card.append(el('div', 'mini', 'Спорных ингредиентов нет 🎉'));
+    for (const x of bl.slice(0, 10)) { const d = el('div'); d.style.margin = '4px 0'; d.append(el('span', 'dot ' + x.risk), ' ', x.name); card.append(d); }
+    if (bl.length > 10) card.append(el('div', 'mini', `…и ещё ${bl.length - 10}`));
+    body.append(card);
+  }
+  const setB = new Set(bad(B).map(x => x.inci || x.name));
+  const common = bad(A).filter(x => setB.has(x.inci || x.name)).map(x => x.name);
+  if (common.length) { const c = el('div', 'card'); c.append(el('b', null, '🤝 Общие спорные: '), common.join(', ')); body.append(c); }
+  show('compare');
+}
+
+/* ---------- штрихкод ---------- */
+let scanner = null;
+function loadScript(src) {
+  return new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error('Не удалось загрузить ' + src)); document.head.append(s); });
+}
+async function startScanner() {
+  try {
+    show('scanner');
+    if (!window.Html5Qrcode) await loadScript('https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js');
+    const F = Html5QrcodeSupportedFormats;
+    scanner = new Html5Qrcode('reader', { formatsToSupport: [F.EAN_13, F.EAN_8, F.UPC_A, F.UPC_E], verbose: false });
+    await scanner.start({ facingMode: 'environment' }, { fps: 10, qrbox: { width: 260, height: 140 } },
+      (code) => { stopScanner().then(() => lookupBarcode(code)); }, () => {});
+  } catch (e) {
+    show('home');
+    alert('Камера не запустилась: ' + (e && e.message || e) + '\nПроверь, что страница открыта по https и камера разрешена для Safari.');
+  }
+}
+async function stopScanner() {
+  if (scanner) { try { await scanner.stop(); scanner.clear(); } catch (e) {} scanner = null; }
+}
+async function lookupBarcode(code) {
+  code = String(code).replace(/\D/g, '');
+  if (!code) return;
+  cur = { barcode: code, name: '', text: '' };
+  show('editor'); $('edMsg').className = 'msg'; $('edMsg').textContent = '🔎 Ищу ' + code + ' в Open Beauty Facts…';
+  $('edName').value = ''; $('edText').value = '';
+  try {
+    const r = await fetch(OBF + code + '.json?fields=product_name,brands,ingredients_text,ingredients_text_en');
+    const j = await r.json();
+    const p = j && j.status === 1 ? j.product : null;
+    if (!p) { openEditor('Продукта ' + code + ' нет в базе. Сфоткай состав на баночке или вставь текст.', true); return; }
+    cur.name = [p.brands, p.product_name].filter(Boolean).join(' — ');
+    cur.text = p.ingredients_text_en || p.ingredients_text || '';
+    if (!cur.text.trim()) { openEditor('Продукт найден, но состава в базе нет. Сфоткай состав 📸', true); return; }
+    showResult();
+  } catch (e) {
+    openEditor('Не получилось связаться с базой (' + (e.message || e) + '). Можно сфоткать состав или вставить текст.', true);
+  }
+}
+
+/* ---------- фото состава (Tesseract.js) ---------- */
+function prepImage(file) {
+  return new Promise((ok, no) => {
+    const url = URL.createObjectURL(file); const img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, 1800 / Math.max(img.width, img.height));
+      const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      const x = c.getContext('2d'); x.drawImage(img, 0, 0, c.width, c.height);
+      const d = x.getImageData(0, 0, c.width, c.height), a = d.data;
+      for (let i = 0; i < a.length; i += 4) {
+        let g = 0.3 * a[i] + 0.59 * a[i + 1] + 0.11 * a[i + 2];
+        g = Math.max(0, Math.min(255, (g - 128) * 1.3 + 128)); a[i] = a[i + 1] = a[i + 2] = g;
+      }
+      x.putImageData(d, 0, 0); URL.revokeObjectURL(url); ok(c);
+    };
+    img.onerror = () => no(new Error('не удалось открыть фото'));
+    img.src = url;
+  });
+}
+async function ocr(file) {
+  if (!cur) cur = { name: '', text: '' };
+  show('editor'); $('edName').value = cur.name || ''; $('edText').value = cur.text || '';
+  const msg = $('edMsg'); msg.className = 'msg'; msg.textContent = '🖼 Готовлю фото…';
+  try {
+    const canvas = await prepImage(file);
+    if (!window.Tesseract) { msg.textContent = '⏳ Загружаю распознавание (в первый раз пара МБ)…'; await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js'); }
+    const res = await Tesseract.recognize(canvas, 'eng', { logger: m => { if (m.status) msg.textContent = '🔍 Распознаю: ' + m.status + (m.progress ? ' ' + Math.round(m.progress * 100) + '%' : ''); } });
+    cur.text = res.data.text.trim();
+    $('edText').value = cur.text;
+    msg.textContent = '✏️ Проверь текст: поправь ошибки распознавания и нажми «Разобрать».';
+  } catch (e) {
+    msg.className = 'msg err'; msg.textContent = 'Не получилось распознать: ' + (e.message || e) + '. Можно вставить текст руками.';
+  }
+}
+
+/* ---------- кнопки ---------- */
+$('btnScan').onclick = startScanner;
+$('btnScanStop').onclick = goHome;
+$('btnCode').onclick = () => lookupBarcode($('codeIn').value);
+$('btnText').onclick = () => { cur = { name: '', text: '' }; openEditor('Вставь состав (INCI, через запятую).'); };
+const pick = () => { $('file').value = ''; $('file').click(); };
+$('btnPhoto').onclick = () => { cur = { name: '', text: '' }; pick(); };
+$('btnPhoto2').onclick = () => { cur.name = $('edName').value; pick(); };
+$('file').onchange = (e) => { const f = e.target.files[0]; if (f) ocr(f); };
+$('btnAnalyze').onclick = () => { cur.name = $('edName').value.trim(); cur.text = $('edText').value; showResult(); };
+$('btnEdBack').onclick = goHome;
+$('btnEdit').onclick = () => openEditor('Поправь текст и нажми «Разобрать».');
+$('btnResBack').onclick = goHome;
+$('btnCompare').onclick = openPick;
+$('btnPickBack').onclick = () => show('result');
+$('btnCmpBack').onclick = () => show('result');
+$('btnFlags').onclick = () => {
+  const f = getFlags(), box = $('flagList'); box.textContent = '';
+  for (const F of FLAGS) {
+    const row = el('label', 'flagrow'), cb = document.createElement('input');
+    cb.type = 'checkbox'; cb.checked = f.on.includes(F.key); cb.dataset.key = F.key;
+    row.append(cb, F.label); box.append(row);
+  }
+  $('flagWords').value = f.words.join(', ');
+  show('flags');
+};
+$('btnFlagsSave').onclick = () => {
+  const on = [...document.querySelectorAll('#flagList input:checked')].map(i => i.dataset.key);
+  const words = $('flagWords').value.split(',').map(s => s.trim()).filter(Boolean);
+  localStorage.setItem(FKEY, JSON.stringify({ on, words }));
+  goHome();
+};
+$('btnFlagsBack').onclick = goHome;
+
+loadDB().catch(() => {});
+renderHist();
+</script>
+</body>
+</html>
